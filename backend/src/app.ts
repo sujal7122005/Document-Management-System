@@ -16,6 +16,8 @@ import { csrfProtection } from './middlewares/csrf.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
 import { globalLimiter } from './middlewares/rateLimiters.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { categoriesRouter } from './modules/categories/categories.routes.js';
 import { sendSuccess } from './utils/response.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -93,6 +95,8 @@ export function createApp() {
   apiRouter.get('/health', (_req, res) => {
     sendSuccess(res, { status: 'ok', uptime: process.uptime() });
   });
+  apiRouter.use('/auth', authRouter);
+  apiRouter.use('/categories', categoriesRouter);
 
   app.use(env.API_PREFIX, apiRouter);
 

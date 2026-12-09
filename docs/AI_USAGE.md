@@ -15,6 +15,9 @@ This log records AI tools used, prompting approach, generated modules, issues en
 
 | Date | Area | What the AI produced | Problem | How it was found | Fix |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 | Frontend (`toast-host`) | `[class.border-success/30]` Tailwind opacity class binding | Angular template compiler rejected `/` inside `[class.xxx]` binding (NG5002) | Caught by `ng build` | Switched to a component method returning class string |
+| 2026-12-09 | Frontend tooling | Ran `ng add angular-eslint` without `@19` | Installed v22 schematic initially against Angular 19 | Caught by Angular CLI version check | Re-ran with `angular-eslint@19` and installed ESLint peer deps |
+| 2026-12-09 | Backend (`fileValidation`) | Unwrapped `fileTypeFromBuffer(buffer)` call | `file-type` v20 throws `EndOfStreamError` on truncated ZIP buffers instead of returning `undefined` | Caught by unit test (`upload-utils.test.ts`) | Wrapped `fileTypeFromBuffer` in `try/catch` to return `415 FILE_CONTENT_MISMATCH` |
 
 ## 5. Review and Verification Process
 - Automated lint (`eslint`), typecheck (`tsc --noEmit`), production builds (`ng build`, `tsc`), backend Vitest + Supertest (`mongodb-memory-server`) suites, and Angular unit tests.
