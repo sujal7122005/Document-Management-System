@@ -15,10 +15,7 @@ import { ToastService, ToastVariant } from '../../../core/services/toast.service
     >
       @for (toast of toastService.items(); track toast.id) {
         <div
-          class="pointer-events-auto flex items-start gap-3 rounded-card border bg-white p-4 shadow-popover transition-all duration-200"
-          [class.border-success/30]="toast.variant === 'success'"
-          [class.border-danger/30]="toast.variant === 'error'"
-          [class.border-info/30]="toast.variant === 'info'"
+          [class]="toastClasses(toast.variant)"
           role="status"
         >
           <div
@@ -51,6 +48,14 @@ import { ToastService, ToastVariant } from '../../../core/services/toast.service
 export class ToastHostComponent {
   protected readonly toastService = inject(ToastService);
   protected readonly closeIcon = X;
+
+  protected toastClasses(variant: ToastVariant): string {
+    const base =
+      'pointer-events-auto flex items-start gap-3 rounded-card border bg-white p-4 shadow-popover transition-all duration-200';
+    if (variant === 'success') return `${base} border-success/30`;
+    if (variant === 'error') return `${base} border-danger/30`;
+    return `${base} border-info/30`;
+  }
 
   protected iconFor(variant: ToastVariant) {
     if (variant === 'success') return CheckCircle2;

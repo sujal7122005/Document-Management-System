@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: Spreadme Document Management System API
+  version: 1.0.0
+  description: REST API for Spreadme DMS (Authentication, Categories, Documents, and Dashboard).
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      tags: [System]
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: ok
+                      uptime:
+                        type: number
+                        example: 12.34
