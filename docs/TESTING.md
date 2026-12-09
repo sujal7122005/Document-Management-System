@@ -43,9 +43,20 @@
 - **Backend:** 3 remaining advisories (1 high in `zod` `<4.6.6`, 2 critical in `mongodb` driver under `mongoose` 8) — upgrades require breaking major version bumps (`zod@4`, `mongoose@9`). Upgraded `bcrypt` to `^6.0.0` and `file-type` to `^21.3.2` to resolve `tar` and `file-type` advisories.
 - **Frontend:** 7 remaining advisories (3 moderate, 4 high) in `@angular/*@19.2.x` — fixes require upgrading to Angular 21 (`@angular/core@21`).
 
+### Live Integration Run (Observed 2026-12-09 against real MongoDB & Cloudinary)
+- Seeded MongoDB (`npm run seed` in `backend/`): seeded admin user, demo member (`user@example.com`), and 5 default categories.
+- Executed a 15-step live E2E script against `http://localhost:5000/api/v1` (real MongoDB + real Cloudinary):
+  - `/health` (`200`), `/api/docs/` Swagger UI (`200`), CORS preflight from `http://localhost:4200` (`204`, `Allow-Credentials: true`)
+  - Login (`user@example.com`), `/auth/me`, Categories CRUD (create & delete)
+  - Real Cloudinary PNG upload (`image`) + byte-identical SHA-256 download
+  - Duplicate upload rejection (`409`)
+  - Real Cloudinary PDF upload (`raw`) + byte-identical SHA-256 `?inline=true` stream
+  - Search/list, `PATCH /documents/:id`, `GET /dashboard/summary`, `DELETE /documents/:id` (MongoDB + Cloudinary cleanup), and logout (`200`).
+- **Browser UI note:** Automated Chrome DevTools browser-agent connection could not connect (`DevToolsActivePort` not found / remote debugging not enabled), so interactive visual click-through in Chrome remains for manual verification after restarting `npm start` in `frontend/`.
+
 ## 3. Manual End-to-End Matrix
 
-> **Note:** Placeholder MongoDB and Cloudinary credentials are configured in `backend/.env` per user decision (local `mongod` is not installed on this machine). Run `npm run seed`, `npm run dev`, and `npm start` with real MongoDB and Cloudinary credentials to execute and record the live browser checks below.
+> **Note:** API, MongoDB, and Cloudinary paths for items 1, 2, 5, 7–11, 12, and 13 passed in the live 15-step API/Cloudinary E2E run; interactive browser UI checks remain marked **Pending browser check** because Chrome DevTools remote debugging was unavailable.
 
 | # | Scenario | Expected | Status | Date | Notes |
 | --- | --- | --- | --- | --- | --- |
