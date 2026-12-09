@@ -138,4 +138,46 @@ describe('Auth API', () => {
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('UNAUTHENTICATED');
   });
+
+  it('updates profile name, changes password, and returns user stats', async () => {
+    const agent = request.agent(app);
+    await agent
+      .post('/api/v1/auth/register')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({
+        name: 'Initial Name',
+        email: 'profile@example.com',
+        password: 'Password123',
+      });
+
+    const profileRes = await agent
+      .patch('/api/v1/auth/profile')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({ name: 'Updated Name' });
+    expect(profileRes.status).toBe(200);
+    expect(profileRes.body.data.name).toBe('Updated Name');
+
+    const badPwRes = await agent
+      .patch('/api/v1/auth/password')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({ currentPassword: 'WrongPassword1', newPassword: 'NewPassword123' });
+    expect(badPwRes.status).toBe(400);
+    expect(badPwRes.body.error.code).toBe('INVALID_CURRENT_PASSWORD');
+
+    const okPwRes = await agent
+      .patch('/api/v1/auth/password')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({ currentPassword: 'Password123', newPassword: 'NewPassword123' });
+    expect(okPwRes.status).toBe(200);
+
+    const loginNew = await request(app)
+      .post('/api/v1/auth/login')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({ email: 'profile@example.com', password: 'NewPassword123' });
+    expect(loginNew.status).toBe(200);
+
+    const statsRes = await agent.get('/api/v1/auth/stats');
+    expect(statsRes.status).toBe(200);
+    expect(statsRes.body.data).toEqual({ documentCount: 0, totalStorageBytes: 0 });
+  });
 });

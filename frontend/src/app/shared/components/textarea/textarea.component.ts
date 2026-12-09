@@ -25,7 +25,7 @@ let nextTextareaId = 0;
     <div class="w-full">
       <div class="mb-1.5 flex items-center justify-between gap-2">
         @if (label()) {
-          <label [for]="textareaId" class="block text-sm font-medium text-ink-900">
+          <label [for]="textareaId" class="block text-sm font-medium text-ink-900 dark:text-ink-100">
             {{ label() }}
             @if (required()) {
               <span class="text-danger" aria-hidden="true">*</span>
@@ -90,10 +90,10 @@ export class TextareaComponent implements ControlValueAccessor {
 
   protected readonly textareaClasses = computed(() => {
     const base =
-      'w-full rounded-input border bg-white px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-colors duration-150 focus:outline-none disabled:cursor-not-allowed disabled:border-ink-300 disabled:bg-ink-50 disabled:text-ink-500';
+      'w-full rounded-input border bg-white px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-colors duration-150 focus:outline-none disabled:cursor-not-allowed disabled:border-ink-300 disabled:bg-ink-50 disabled:text-ink-500 dark:bg-[#0B1020] dark:text-ink-100 dark:disabled:border-white/10 dark:disabled:bg-white/5';
     const borderClass = this.error()
       ? 'border-danger focus:border-danger focus:shadow-[0_0_0_3px_rgba(192,57,43,0.18)]'
-      : 'border-ink-200 focus:border-cobalt-500 focus:shadow-focus';
+      : 'border-ink-200 dark:border-white/15 focus:border-cobalt-500 focus:shadow-focus';
     return `${base} ${borderClass}`.trim();
   });
 

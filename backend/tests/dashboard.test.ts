@@ -124,5 +124,10 @@ describe('Dashboard API', () => {
 
     expect(res.body.data.recentDocuments).toHaveLength(5);
     expect(res.body.data.recentDocuments[0].name).toBe('Current Doc 5');
+
+    const pdfTypeStat = res.body.data.documentsByType.find(
+      (t: { group: string }) => t.group === 'PDF',
+    );
+    expect(pdfTypeStat.count).toBe(6);
   });
 });

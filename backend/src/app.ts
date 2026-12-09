@@ -16,6 +16,7 @@ import { csrfProtection } from './middlewares/csrf.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
 import { globalLimiter } from './middlewares/rateLimiters.js';
+import { activityRouter } from './modules/activity/activity.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { categoriesRouter } from './modules/categories/categories.routes.js';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
@@ -36,7 +37,7 @@ function loadOpenApiSpec(): Record<string, unknown> {
       return YAML.parse(content) as Record<string, unknown>;
     }
   }
-  return { openapi: '3.0.3', info: { title: 'Spreadme DMS API', version: '1.0.0' }, paths: {} };
+  return { openapi: '3.0.3', info: { title: 'VaultFlow DMS API', version: '1.0.0' }, paths: {} };
 }
 
 export function createApp() {
@@ -101,6 +102,7 @@ export function createApp() {
   apiRouter.use('/categories', categoriesRouter);
   apiRouter.use('/documents', documentsRouter);
   apiRouter.use('/dashboard', dashboardRouter);
+  apiRouter.use('/activity', activityRouter);
 
   app.use(env.API_PREFIX, apiRouter);
 

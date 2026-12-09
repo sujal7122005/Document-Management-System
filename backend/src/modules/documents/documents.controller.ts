@@ -2,6 +2,8 @@ import { pipeline } from 'node:stream/promises';
 import type { Request, Response } from 'express';
 import { sendCreated, sendSuccess } from '../../utils/response.js';
 import type {
+  BulkDeleteDocumentsBody,
+  BulkMoveDocumentsBody,
   DownloadQuery,
   ListDocumentsQuery,
   UpdateDocumentBody,
@@ -35,6 +37,7 @@ export async function download(req: Request, res: Response): Promise<void> {
   const { stream, mimeType, contentDisposition } = await documentsService.getDocumentDownload(
     id,
     inline,
+    req.user!.id,
   );
 
   res.setHeader('Content-Type', mimeType);
@@ -48,7 +51,7 @@ export async function download(req: Request, res: Response): Promise<void> {
 export async function update(req: Request, res: Response): Promise<void> {
   const { id } = req.validated?.params as { id: string };
   const body = req.validated?.body as UpdateDocumentBody;
-  const document = await documentsService.updateDocument(id, body);
+  const document = await documentsService.updateDocument(id, body, req.user!.id);
   sendSuccess(res, document);
 }
 
@@ -56,4 +59,16 @@ export async function remove(req: Request, res: Response): Promise<void> {
   const { id } = req.validated?.params as { id: string };
   await documentsService.deleteDocument(id, req.user!);
   sendSuccess(res, { deleted: true });
+}
+
+export async function bulkMove(req: Request, res: Response): Promise<void> {
+  const body = req.validated?.body as BulkMoveDocumentsBody;
+  const result = await documentsService.bulkMoveDocuments(body, req.user!);
+  sendSuccess(res, result);
+}
+
+export async function bulkDelete(req: Request, res: Response): Promise<void> {
+  const body = req.validated?.body as BulkDeleteDocumentsBody;
+  const result = await documentsService.bulkDeleteDocuments(body, req.user!);
+  sendSuccess(res, result);
 }

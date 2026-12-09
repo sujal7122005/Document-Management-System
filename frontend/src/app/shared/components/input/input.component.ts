@@ -26,7 +26,7 @@ let nextInputId = 0;
   template: `
     <div class="w-full">
       @if (label()) {
-        <label [for]="inputId" class="mb-1.5 block text-sm font-medium text-ink-900">
+        <label [for]="inputId" class="mb-1.5 block text-sm font-medium text-ink-900 dark:text-ink-100">
           {{ label() }}
           @if (required()) {
             <span class="text-danger" aria-hidden="true">*</span>
@@ -114,11 +114,11 @@ export class InputComponent implements ControlValueAccessor {
 
   protected readonly inputClasses = computed(() => {
     const base =
-      'h-10 w-full rounded-input border bg-white px-3 text-sm text-ink-900 placeholder:text-ink-400 transition-colors duration-150 focus:outline-none disabled:cursor-not-allowed disabled:border-ink-300 disabled:bg-ink-50 disabled:text-ink-500 read-only:bg-ink-50 read-only:text-ink-600';
+      'h-10 w-full rounded-input border bg-white px-3 text-sm text-ink-900 placeholder:text-ink-400 transition-colors duration-150 focus:outline-none disabled:cursor-not-allowed disabled:border-ink-300 disabled:bg-ink-50 disabled:text-ink-500 read-only:bg-ink-50 read-only:text-ink-600 dark:bg-[#0B1020] dark:text-ink-100 dark:disabled:border-white/10 dark:disabled:bg-white/5 dark:read-only:bg-white/5 dark:read-only:text-ink-300';
     const paddingRight = this.type() === 'password' ? 'pr-10' : '';
     const borderClass = this.error()
       ? 'border-danger focus:border-danger focus:shadow-[0_0_0_3px_rgba(192,57,43,0.18)]'
-      : 'border-ink-200 focus:border-cobalt-500 focus:shadow-focus';
+      : 'border-ink-200 dark:border-white/15 focus:border-cobalt-500 focus:shadow-focus';
     return `${base} ${paddingRight} ${borderClass}`.trim();
   });
 

@@ -45,11 +45,19 @@ export interface DashboardCategoryStat {
   count: number;
 }
 
+export interface DashboardTypeStat {
+  group: 'PDF' | 'Word' | 'Excel' | 'Image';
+  color: string;
+  count: number;
+  sizeBytes: number;
+}
+
 export interface DashboardSummary {
   totalDocuments: number;
   uploadedThisMonth: number;
   categoryCount: number;
   totalStorageBytes: number;
   documentsByCategory: DashboardCategoryStat[];
+  documentsByType?: DashboardTypeStat[];
   recentDocuments: DocumentItem[];
 }

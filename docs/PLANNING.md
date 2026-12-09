@@ -1,8 +1,8 @@
-# Spreadme DMS — Planning & Architecture
+# VaultFlow DMS — Planning & Architecture
 
 ## 1. Requirement Understanding
 
-Build a full-stack document management web application (**Spreadme DMS**) where authenticated users can upload, organize, search, filter, sort, inspect, preview, edit metadata, download, and delete documents, manage categories, and view a dashboard summary. File binaries are stored privately in Cloudinary; metadata is stored in MongoDB.
+Build a modern, full-stack document management web application (**VaultFlow**) where authenticated users can upload, organize, search, filter, sort, bulk manage, inspect, preview, edit metadata, download, and delete documents, manage categories, audit activity logs, customize account settings, toggle Light/Dark mode, and view a dashboard summary with visual charts. File binaries are stored privately in Cloudinary; metadata and audit logs are stored in MongoDB.
 
 ### Allowed File Types
 - PDF (`.pdf`)

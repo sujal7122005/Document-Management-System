@@ -1,9 +1,16 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
+import { DocumentModel } from '../../models/document.model.js';
 import { UserModel } from '../../models/user.model.js';
 import { ApiError } from '../../utils/ApiError.js';
-import type { LoginInput, RegisterInput } from './auth.schema.js';
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+  UpdateProfileInput,
+} from './auth.schema.js';
 
 // Pre-computed bcrypt hash used for constant-time comparison when an email does not exist
 const DUMMY_PASSWORD_HASH = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8lR8xJ1m1eU8U6d7J9Z3dQ2Q1F5x3a';
@@ -70,4 +77,57 @@ export async function getCurrentUser(userId: string): Promise<PublicUserDto> {
     throw new ApiError(401, 'UNAUTHENTICATED', 'Authentication required.');
   }
   return userDoc.toJSON() as unknown as PublicUserDto;
+}
+
+export async function updateProfile(
+  userId: string,
+  input: UpdateProfileInput,
+): Promise<PublicUserDto> {
+  const userDoc = await UserModel.findByIdAndUpdate(
+    userId,
+    { name: input.name },
+    { new: true, runValidators: true },
+  );
+  if (!userDoc) {
+    throw new ApiError(401, 'UNAUTHENTICATED', 'Authentication required.');
+  }
+  return userDoc.toJSON() as unknown as PublicUserDto;
+}
+
+export async function changePassword(
+  userId: string,
+  input: ChangePasswordInput,
+): Promise<void> {
+  const userDoc = await UserModel.findById(userId).select('+passwordHash');
+  if (!userDoc) {
+    throw new ApiError(401, 'UNAUTHENTICATED', 'Authentication required.');
+  }
+
+  const matches = await bcrypt.compare(input.currentPassword, userDoc.passwordHash);
+  if (!matches) {
+    throw new ApiError(400, 'INVALID_CURRENT_PASSWORD', 'Current password is incorrect.');
+  }
+
+  userDoc.passwordHash = await bcrypt.hash(input.newPassword, env.BCRYPT_ROUNDS);
+  await userDoc.save();
+}
+
+export async function getUserStats(
+  userId: string,
+): Promise<{ documentCount: number; totalStorageBytes: number }> {
+  const [agg] = await DocumentModel.aggregate<{ count: number; totalStorageBytes: number }>([
+    { $match: { uploadedBy: new mongoose.Types.ObjectId(userId) } },
+    {
+      $group: {
+        _id: null,
+        count: { $sum: 1 },
+        totalStorageBytes: { $sum: '$sizeBytes' },
+      },
+    },
+  ]);
+
+  return {
+    documentCount: agg?.count ?? 0,
+    totalStorageBytes: agg?.totalStorageBytes ?? 0,
+  };
 }

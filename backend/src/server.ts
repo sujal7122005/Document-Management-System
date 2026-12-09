@@ -8,7 +8,7 @@ async function bootstrap(): Promise<void> {
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {
-    logger.info({ port: env.PORT, prefix: env.API_PREFIX }, 'Spreadme DMS API listening');
+    logger.info({ port: env.PORT, prefix: env.API_PREFIX }, 'VaultFlow DMS API listening');
   });
 
   let shuttingDown = false;

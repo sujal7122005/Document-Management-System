@@ -13,8 +13,8 @@ import { ButtonComponent } from '../../shared/components/button/button.component
       <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-cobalt-50 text-cobalt-600">
         <lucide-icon [img]="notFoundIcon" [size]="28" [strokeWidth]="1.75" />
       </div>
-      <h1 class="font-display text-2xl font-bold text-ink-900">Page not found</h1>
-      <p class="mt-2 max-w-md text-sm text-ink-500">
+      <h1 class="font-display text-2xl font-bold text-ink-900 dark:text-white">Page not found</h1>
+      <p class="mt-2 max-w-md text-sm text-ink-500 dark:text-ink-400">
         The page you are looking for does not exist or has been moved.
       </p>
       <div class="mt-6">

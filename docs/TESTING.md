@@ -1,4 +1,4 @@
-# Spreadme DMS — Testing Report
+# VaultFlow DMS — Testing Report
 
 ## 1. Test Commands
 
@@ -18,12 +18,13 @@
 ## 2. Automated Test Summary (Observed 2026-12-09)
 
 ### Backend (`vitest run --coverage`)
-- **Result:** 7 test files passed, **29 of 29 tests passed** (using `mongodb-memory-server` and mocked Cloudinary storage).
-- **Coverage:** **92.23% statements / 92.23% lines / 96.49% functions** across services, controllers, middlewares, and utilities (target >= 70%).
-  - `modules/auth`: 97.84%
-  - `modules/categories`: 94.36%
-  - `modules/dashboard`: 100%
-  - `modules/documents`: 93.53% (`storage.service.ts`: 86.58%)
+- **Result:** 8 test files passed, **32 of 32 tests passed** (using `mongodb-memory-server` and mocked Cloudinary storage).
+- **Coverage:** **92.89% statements / 92.89% lines / 97.18% functions** across services, controllers, middlewares, and utilities (target >= 70%).
+  - `modules/activity`: 95.65%
+  - `modules/auth`: 96.15%
+  - `modules/categories`: 95.26%
+  - `modules/dashboard`: 98.09%
+  - `modules/documents`: 93.75% (`storage.service.ts`: 86.58%)
   - `utils`: 97.54%
   - `middlewares`: 80.00%
 - **Suites:**
@@ -36,7 +37,7 @@
   - `tests/dashboard.test.ts` (2 tests): Auth gate, totals, UTC month boundary exclusion, storage sum, category breakdown, recent 5.
 
 ### Frontend (`ng test --watch=false --browsers=ChromeHeadless` with Edge 158)
-- **Result:** **15 of 15 specs passed** (`AppComponent`, `FileSizePipe`, `RelativeTimePipe`, `file-validation`, `AuthService`, `authGuard` & `guestGuard`, `DocumentService`, `DocumentUploadComponent`, `PaginationComponent`).
+- **Result:** **16 of 16 specs passed** (`AppComponent`, `FileSizePipe`, `RelativeTimePipe`, `file-validation`, `AuthService`, `ThemeService`, `authGuard` & `guestGuard`, `DocumentService`, `DocumentUploadComponent`, `PaginationComponent`).
 - **Build & Lint:** `ng lint`, `tsc --noEmit`, and production `ng build` passed with zero errors and zero warnings.
 
 ### Dependency Audit (`npm audit --omit=dev`)
@@ -45,13 +46,13 @@
 
 ### Live Integration Run (Observed 2026-12-09 against real MongoDB & Cloudinary)
 - Seeded MongoDB (`npm run seed` in `backend/`): seeded admin user, demo member (`user@example.com`), and 5 default categories.
-- Executed a 15-step live E2E script against `http://localhost:5000/api/v1` (real MongoDB + real Cloudinary):
-  - `/health` (`200`), `/api/docs/` Swagger UI (`200`), CORS preflight from `http://localhost:4200` (`204`, `Allow-Credentials: true`)
-  - Login (`user@example.com`), `/auth/me`, Categories CRUD (create & delete)
+- Executed an 18-step live E2E script against the compiled VaultFlow backend (`dist/server.js`, real MongoDB + real Cloudinary):
+  - `/health` (`200`), `/api/docs/` Swagger UI (`200`)
+  - Login (`user@example.com`), `/auth/me`, `/auth/stats`, Categories CRUD (create & delete)
   - Real Cloudinary PNG upload (`image`) + byte-identical SHA-256 download
   - Duplicate upload rejection (`409`)
   - Real Cloudinary PDF upload (`raw`) + byte-identical SHA-256 `?inline=true` stream
-  - Search/list, `PATCH /documents/:id`, `GET /dashboard/summary`, `DELETE /documents/:id` (MongoDB + Cloudinary cleanup), and logout (`200`).
+  - Search/list, `PATCH /documents/:id`, `GET /dashboard/summary` (with `documentsByType`), `POST /documents/bulk-move`, `GET /activity`, `POST /documents/bulk-delete` (MongoDB + Cloudinary cleanup), and logout (`200`).
 - **Browser UI note:** Automated Chrome DevTools browser-agent connection could not connect (`DevToolsActivePort` not found / remote debugging not enabled), so interactive visual click-through in Chrome remains for manual verification after restarting `npm start` in `frontend/`.
 
 ## 3. Manual End-to-End Matrix

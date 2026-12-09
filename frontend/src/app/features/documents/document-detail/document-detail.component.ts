@@ -148,17 +148,17 @@ import { DocumentEditDialogComponent } from '../document-edit-dialog/document-ed
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <!-- Preview panel -->
         <app-card class="lg:col-span-2">
-          <h2 class="mb-4 font-display text-base font-semibold text-ink-900">Document preview</h2>
+          <h2 class="mb-4 font-display text-base font-semibold text-ink-900 dark:text-white">Document preview</h2>
 
           @if (previewType() === 'unsupported') {
             <div
-              class="flex min-h-[340px] flex-col items-center justify-center rounded-lg border border-dashed border-ink-200 bg-ink-50/70 px-6 py-12 text-center"
+              class="flex min-h-[340px] flex-col items-center justify-center rounded-lg border border-dashed border-ink-200 bg-ink-50/70 px-6 py-12 text-center dark:border-white/15 dark:bg-[#0B1020]"
             >
               <app-file-icon [extension]="doc.extension" size="lg" />
-              <p class="mt-4 text-sm font-semibold text-ink-900">
+              <p class="mt-4 text-sm font-semibold text-ink-900 dark:text-white">
                 Preview not available for .{{ doc.extension }} files
               </p>
-              <p class="mt-1 max-w-sm text-xs text-ink-500">
+              <p class="mt-1 max-w-sm text-xs text-ink-500 dark:text-ink-400">
                 Download this file to view it in its native application.
               </p>
               <div class="mt-5">
@@ -210,30 +210,30 @@ import { DocumentEditDialogComponent } from '../document-edit-dialog/document-ed
 
         <!-- Metadata card -->
         <app-card>
-          <h2 class="mb-4 font-display text-base font-semibold text-ink-900">Metadata</h2>
-          <dl class="divide-y divide-ink-100 text-sm">
+          <h2 class="mb-4 font-display text-base font-semibold text-ink-900 dark:text-white">Metadata</h2>
+          <dl class="divide-y divide-ink-100 text-sm dark:divide-white/10">
             <div class="py-3 first:pt-0">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
                 Original file name
               </dt>
-              <dd class="mt-1 break-all font-medium text-ink-900">{{ doc.originalFileName }}</dd>
+              <dd class="mt-1 break-all font-medium text-ink-900 dark:text-white">{{ doc.originalFileName }}</dd>
             </div>
 
             <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Type</dt>
-              <dd class="mt-1 text-ink-900">
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Type</dt>
+              <dd class="mt-1 text-ink-900 dark:text-white">
                 {{ doc.extension.toUpperCase() }}
-                <span class="block text-xs text-ink-500">{{ doc.mimeType }}</span>
+                <span class="block text-xs text-ink-500 dark:text-ink-400">{{ doc.mimeType }}</span>
               </dd>
             </div>
 
             <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">File size</dt>
-              <dd class="mt-1 tabular-nums text-ink-900">{{ doc.sizeBytes | fileSize }}</dd>
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">File size</dt>
+              <dd class="mt-1 tabular-nums text-ink-900 dark:text-white">{{ doc.sizeBytes | fileSize }}</dd>
             </div>
 
             <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Category</dt>
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Category</dt>
               <dd class="mt-1.5">
                 <app-badge [color]="doc.category.color" [dot]="true">
                   {{ doc.category.name }}
@@ -242,23 +242,23 @@ import { DocumentEditDialogComponent } from '../document-edit-dialog/document-ed
             </div>
 
             <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Uploaded by</dt>
-              <dd class="mt-1 text-ink-900">{{ doc.uploadedBy.name }}</dd>
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Uploaded by</dt>
+              <dd class="mt-1 text-ink-900 dark:text-white">{{ doc.uploadedBy.name }}</dd>
             </div>
 
             <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Uploaded on</dt>
-              <dd class="mt-1 tabular-nums text-ink-900">
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Uploaded on</dt>
+              <dd class="mt-1 tabular-nums text-ink-900 dark:text-white">
                 {{ doc.createdAt | date: 'medium' }}
-                <span class="block text-xs text-ink-500">
+                <span class="block text-xs text-ink-500 dark:text-ink-400">
                   {{ doc.createdAt | relativeTime }}
                 </span>
               </dd>
             </div>
 
             <div class="py-3 last:pb-0">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Description</dt>
-              <dd class="mt-1 whitespace-pre-wrap text-ink-700">
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Description</dt>
+              <dd class="mt-1 whitespace-pre-wrap text-ink-700 dark:text-ink-300">
                 {{ doc.description || 'No description provided.' }}
               </dd>
             </div>

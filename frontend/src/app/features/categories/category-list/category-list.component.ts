@@ -95,12 +95,12 @@ import { CategoryFormDialogComponent } from '../category-form-dialog/category-fo
                       [style.background-color]="cat.color"
                       aria-hidden="true"
                     ></span>
-                    <h2 class="truncate font-display text-base font-semibold text-ink-900">
+                    <h2 class="truncate font-display text-base font-semibold text-ink-900 dark:text-white">
                       {{ cat.name }}
                     </h2>
                     @if (cat.isSystem) {
                       <span
-                        class="inline-flex items-center gap-1 rounded-full border border-ink-200 bg-ink-100 px-2 py-0.5 text-[11px] font-medium text-ink-600"
+                        class="inline-flex items-center gap-1 rounded-full border border-ink-200 bg-ink-100 px-2 py-0.5 text-[11px] font-medium text-ink-600 dark:border-white/15 dark:bg-white/10 dark:text-ink-300"
                         title="Protected system category"
                       >
                         <lucide-icon [img]="lockIcon" [size]="11" [strokeWidth]="1.75" />
@@ -115,12 +115,12 @@ import { CategoryFormDialogComponent } from '../category-form-dialog/category-fo
                   </app-badge>
                 </div>
 
-                <p class="mt-2 line-clamp-2 text-sm text-ink-500">
+                <p class="mt-2 line-clamp-2 text-sm text-ink-500 dark:text-ink-400">
                   {{ cat.description || 'No description provided.' }}
                 </p>
               </div>
 
-              <div class="flex items-center justify-end gap-2 border-t border-ink-100 pt-3">
+              <div class="flex items-center justify-end gap-2 border-t border-ink-100 pt-3 dark:border-white/10">
                 <app-button
                   variant="ghost"
                   size="sm"

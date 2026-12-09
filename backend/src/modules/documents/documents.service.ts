@@ -10,10 +10,13 @@ import { sha256Buffer } from '../../utils/hash.js';
 import type { PaginationMeta } from '../../utils/response.js';
 import { sanitizeFilename } from '../../utils/sanitizeFilename.js';
 import {
+  type BulkDeleteDocumentsBody,
+  type BulkMoveDocumentsBody,
   type ListDocumentsQuery,
   type UpdateDocumentBody,
   uploadDocumentBodySchema,
 } from './documents.schema.js';
+import { recordActivity } from '../activity/activity.service.js';
 import * as storageService from './storage.service.js';
 
 export interface DocumentDto {
@@ -140,7 +143,17 @@ export async function uploadDocument(params: {
       .populate('uploadedBy', 'name')
       .lean();
 
-    return toDocumentDto(populated as unknown as PopulatedDocLean);
+    const dto = toDocumentDto(populated as unknown as PopulatedDocLean);
+    await recordActivity({
+      action: 'document.upload',
+      actorId: params.userId,
+      targetType: 'document',
+      targetId: dto.id,
+      targetName: dto.name,
+      metadata: { extension: dto.extension, categoryName: dto.category.name },
+    });
+
+    return dto;
   } catch (err) {
     // Compensation: clean up uploaded Cloudinary asset if DB insert fails
     await storageService.deleteAsset(storage).catch(() => undefined);
@@ -206,6 +219,7 @@ export async function getDocumentById(id: string): Promise<DocumentDto> {
 export async function getDocumentDownload(
   id: string,
   inline: boolean,
+  actorId?: string,
 ): Promise<{ stream: Readable; mimeType: string; contentDisposition: string }> {
   const doc = await DocumentModel.findById(id).lean();
   if (!doc) {
@@ -218,6 +232,16 @@ export async function getDocumentDownload(
   const utf8Encoded = encodeURIComponent(doc.originalFileName);
   const contentDisposition = `${dispositionType}; filename="${asciiFallback}"; filename*=UTF-8''${utf8Encoded}`;
 
+  if (!inline && actorId) {
+    await recordActivity({
+      action: 'document.download',
+      actorId,
+      targetType: 'document',
+      targetId: String(doc._id),
+      targetName: doc.name,
+    });
+  }
+
   return {
     stream,
     mimeType: doc.mimeType,
@@ -228,6 +252,7 @@ export async function getDocumentDownload(
 export async function updateDocument(
   id: string,
   input: UpdateDocumentBody,
+  actorId?: string,
 ): Promise<DocumentDto> {
   const doc = await DocumentModel.findById(id);
   if (!doc) {
@@ -257,7 +282,18 @@ export async function updateDocument(
     .populate('uploadedBy', 'name')
     .lean();
 
-  return toDocumentDto(populated as unknown as PopulatedDocLean);
+  const dto = toDocumentDto(populated as unknown as PopulatedDocLean);
+  if (actorId) {
+    await recordActivity({
+      action: 'document.update',
+      actorId,
+      targetType: 'document',
+      targetId: dto.id,
+      targetName: dto.name,
+    });
+  }
+
+  return dto;
 }
 
 export async function deleteDocument(id: string, actor: AuthUser): Promise<void> {
@@ -274,4 +310,81 @@ export async function deleteDocument(id: string, actor: AuthUser): Promise<void>
 
   await storageService.deleteAsset(doc.storage);
   await DocumentModel.deleteOne({ _id: doc._id });
+
+  await recordActivity({
+    action: 'document.delete',
+    actorId: actor.id,
+    targetType: 'document',
+    targetId: id,
+    targetName: doc.name,
+  });
+}
+
+export async function bulkMoveDocuments(
+  input: BulkMoveDocumentsBody,
+  actor: AuthUser,
+): Promise<{ modifiedCount: number }> {
+  const uniqueIds = [...new Set(input.ids)];
+  const category = await CategoryModel.findById(input.categoryId).lean();
+  if (!category) {
+    throw new ApiError(404, 'CATEGORY_NOT_FOUND', 'Selected category does not exist.');
+  }
+
+  const docs = await DocumentModel.find({ _id: { $in: uniqueIds } }).select('_id name').lean();
+  if (docs.length !== uniqueIds.length) {
+    throw new ApiError(404, 'DOCUMENT_NOT_FOUND', 'One or more selected documents were not found.');
+  }
+
+  await DocumentModel.updateMany(
+    { _id: { $in: uniqueIds } },
+    { $set: { category: category._id } },
+  );
+
+  await recordActivity({
+    action: 'document.bulk_move',
+    actorId: actor.id,
+    targetType: 'document',
+    targetName: `${uniqueIds.length} document(s) → ${category.name}`,
+    metadata: { count: uniqueIds.length, categoryName: category.name },
+  });
+
+  return { modifiedCount: uniqueIds.length };
+}
+
+export async function bulkDeleteDocuments(
+  input: BulkDeleteDocumentsBody,
+  actor: AuthUser,
+): Promise<{ deletedCount: number }> {
+  const uniqueIds = [...new Set(input.ids)];
+  const docs = await DocumentModel.find({ _id: { $in: uniqueIds } }).lean();
+
+  if (docs.length !== uniqueIds.length) {
+    throw new ApiError(404, 'DOCUMENT_NOT_FOUND', 'One or more selected documents were not found.');
+  }
+
+  if (actor.role !== 'admin') {
+    const unauthorized = docs.find((d) => String(d.uploadedBy) !== actor.id);
+    if (unauthorized) {
+      throw new ApiError(
+        403,
+        'FORBIDDEN',
+        `You do not have permission to delete "${unauthorized.name}".`,
+      );
+    }
+  }
+
+  for (const doc of docs) {
+    await storageService.deleteAsset(doc.storage);
+    await DocumentModel.deleteOne({ _id: doc._id });
+  }
+
+  await recordActivity({
+    action: 'document.bulk_delete',
+    actorId: actor.id,
+    targetType: 'document',
+    targetName: `${docs.length} document(s)`,
+    metadata: { count: docs.length },
+  });
+
+  return { deletedCount: docs.length };
 }

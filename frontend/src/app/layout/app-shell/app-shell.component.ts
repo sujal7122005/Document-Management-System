@@ -1,18 +1,32 @@
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
+  Activity,
   FileText,
   FolderKanban,
   LayoutDashboard,
   LogOut,
+  LucideAngularModule,
   Menu,
+  Moon,
+  Settings,
   ShieldCheck,
+  Sun,
   Upload,
   X,
-  LucideAngularModule,
 } from 'lucide-angular';
 import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 
 @Component({
@@ -21,10 +35,10 @@ import { ButtonComponent } from '../../shared/components/button/button.component
   imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex min-h-screen bg-ink-50 text-ink-900">
+    <div class="flex min-h-screen bg-ink-50 text-ink-900 transition-colors duration-150 dark:bg-[#070B16] dark:text-ink-100">
       @if (mobileMenuOpen()) {
         <div
-          class="fixed inset-0 z-40 bg-ink-950/60 backdrop-blur-[1px] lg:hidden"
+          class="fixed inset-0 z-40 bg-ink-950/60 backdrop-blur-[2px] lg:hidden"
           (click)="closeMobileMenu()"
           aria-hidden="true"
         ></div>
@@ -40,17 +54,17 @@ import { ButtonComponent } from '../../shared/components/button/button.component
           <a
             routerLink="/dashboard"
             (click)="closeMobileMenu()"
-            class="flex items-center gap-2.5 text-white focus-visible:outline-none focus-visible:shadow-focus rounded-lg"
+            class="flex items-center gap-2.5 rounded-lg text-white focus-visible:outline-none focus-visible:shadow-focus"
           >
             <span
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt-600 text-white shadow-card"
+              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cobalt-500 to-cobalt-700 text-white shadow-card"
             >
               <lucide-icon [img]="fileIcon" [size]="18" [strokeWidth]="1.75" />
             </span>
             <span class="flex flex-col leading-none">
-              <span class="font-display text-[15px] font-bold tracking-tight">Spreadme</span>
-              <span class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-400">
-                Document Hub
+              <span class="font-display text-[15px] font-bold tracking-tight">VaultFlow</span>
+              <span class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-cobalt-300">
+                Document Workspace
               </span>
             </span>
           </a>
@@ -82,23 +96,30 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 
         <div class="border-t border-white/10 p-3">
           @if (activeUser(); as user) {
-            <div class="flex items-center gap-3 rounded-lg bg-[#151C32] px-3 py-2.5">
-              <div
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt-600 font-display text-xs font-semibold text-white"
+            <div class="flex items-center gap-2.5 rounded-lg bg-[#151C32] px-3 py-2.5">
+              <a
+                routerLink="/settings"
+                (click)="closeMobileMenu()"
+                class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:shadow-focus"
+                title="Account settings"
               >
-                {{ initialsOf(user.name) }}
-              </div>
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-white">{{ user.name }}</p>
-                <div class="flex items-center gap-1 text-[11px] text-ink-400">
-                  @if (user.role === 'admin') {
-                    <lucide-icon [img]="shieldIcon" [size]="11" [strokeWidth]="1.75" class="text-saffron-500" />
-                    <span class="text-saffron-500">Admin</span>
-                  } @else {
-                    <span>Member</span>
-                  }
+                <div
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt-600 font-display text-xs font-semibold text-white"
+                >
+                  {{ initialsOf(user.name) }}
                 </div>
-              </div>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium text-white">{{ user.name }}</p>
+                  <div class="flex items-center gap-1 text-[11px] text-ink-400">
+                    @if (user.role === 'admin') {
+                      <lucide-icon [img]="shieldIcon" [size]="11" [strokeWidth]="1.75" class="text-saffron-500" />
+                      <span class="text-saffron-500">Admin</span>
+                    } @else {
+                      <span>Member</span>
+                    }
+                  </div>
+                </div>
+              </a>
               <button
                 type="button"
                 (click)="handleLogout()"
@@ -111,7 +132,7 @@ import { ButtonComponent } from '../../shared/components/button/button.component
             </div>
           } @else {
             <div class="rounded-lg bg-[#151C32] px-3 py-2.5 text-xs text-ink-400">
-              Spreadme Workspace
+              VaultFlow Workspace
             </div>
           }
         </div>
@@ -119,28 +140,49 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 
       <div class="flex min-w-0 flex-1 flex-col">
         <header
-          class="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-ink-200 bg-white px-4 lg:px-6"
+          class="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-ink-200/80 bg-white/80 px-4 backdrop-blur-md transition-colors duration-150 dark:border-white/10 dark:bg-[#0B1020]/80 lg:px-6"
         >
           <div class="flex items-center gap-3">
             <button
               type="button"
               (click)="openMobileMenu()"
               aria-label="Open navigation menu"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-button border border-ink-200 text-ink-600 hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus lg:hidden"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-button border border-ink-200 text-ink-600 hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus dark:border-white/15 dark:text-ink-300 dark:hover:bg-white/10 dark:hover:text-white lg:hidden"
             >
               <lucide-icon [img]="menuIcon" [size]="18" [strokeWidth]="1.75" />
             </button>
-            <span class="font-display text-sm font-semibold text-ink-900 lg:text-[15px]">
-              Spreadme Document Management
-            </span>
+            <div class="flex items-center gap-2">
+              <span class="font-display text-sm font-semibold text-ink-900 dark:text-white lg:text-[15px]">
+                VaultFlow
+              </span>
+              <span class="hidden rounded-full border border-cobalt-500/20 bg-cobalt-50 px-2 py-0.5 text-[11px] font-medium text-cobalt-600 dark:bg-cobalt-500/15 dark:text-cobalt-300 sm:inline-flex">
+                Workspace
+              </span>
+            </div>
           </div>
 
-          <a routerLink="/documents/upload">
-            <app-button variant="primary" size="sm">
-              <lucide-icon [img]="uploadIcon" [size]="15" [strokeWidth]="1.75" />
-              <span>Upload document</span>
-            </app-button>
-          </a>
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              (click)="themeService.toggle()"
+              [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+              [title]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-button border border-ink-200 bg-white text-ink-600 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus dark:border-white/15 dark:bg-[#151D35] dark:text-ink-300 dark:hover:bg-[#1C2644] dark:hover:text-white"
+            >
+              <lucide-icon
+                [img]="themeService.theme() === 'dark' ? sunIcon : moonIcon"
+                [size]="16"
+                [strokeWidth]="1.75"
+              />
+            </button>
+
+            <a routerLink="/documents/upload">
+              <app-button variant="primary" size="sm">
+                <lucide-icon [img]="uploadIcon" [size]="15" [strokeWidth]="1.75" />
+                <span>Upload document</span>
+              </app-button>
+            </a>
+          </div>
         </header>
 
         <main class="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-6">
@@ -152,6 +194,7 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 })
 export class AppShellComponent {
   private readonly authService = inject(AuthService);
+  protected readonly themeService = inject(ThemeService);
 
   readonly currentUser = input<User | null>(null);
   readonly logoutRequested = output<void>();
@@ -165,11 +208,15 @@ export class AppShellComponent {
   protected readonly logoutIcon = LogOut;
   protected readonly fileIcon = FileText;
   protected readonly shieldIcon = ShieldCheck;
+  protected readonly sunIcon = Sun;
+  protected readonly moonIcon = Moon;
 
   protected readonly navItems = [
     { label: 'Dashboard', route: '/dashboard', icon: LayoutDashboard, exact: true },
     { label: 'Documents', route: '/documents', icon: FileText, exact: false },
     { label: 'Categories', route: '/categories', icon: FolderKanban, exact: true },
+    { label: 'Activity Log', route: '/activity', icon: Activity, exact: true },
+    { label: 'Settings', route: '/settings', icon: Settings, exact: true },
   ];
 
   @HostListener('document:keydown.escape')

@@ -5,6 +5,8 @@ import { uploadSingleFile } from '../../middlewares/upload.js';
 import { validate } from '../../middlewares/validate.js';
 import * as documentsController from './documents.controller.js';
 import {
+  bulkDeleteDocumentsSchema,
+  bulkMoveDocumentsSchema,
   documentIdParamSchema,
   downloadQuerySchema,
   listDocumentsQuerySchema,
@@ -16,6 +18,16 @@ export const documentsRouter = Router();
 documentsRouter.use(authenticate);
 
 documentsRouter.post('/', uploadLimiter, uploadSingleFile, documentsController.upload);
+documentsRouter.post(
+  '/bulk-move',
+  validate({ body: bulkMoveDocumentsSchema }),
+  documentsController.bulkMove,
+);
+documentsRouter.post(
+  '/bulk-delete',
+  validate({ body: bulkDeleteDocumentsSchema }),
+  documentsController.bulkDelete,
+);
 documentsRouter.get(
   '/',
   validate({ query: listDocumentsQuerySchema }),

@@ -3,6 +3,7 @@ import { CATEGORY_PALETTE } from '../../config/constants.js';
 import { CategoryModel } from '../../models/category.model.js';
 import { DocumentModel } from '../../models/document.model.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { recordActivity } from '../activity/activity.service.js';
 import type { CreateCategoryInput, UpdateCategoryInput } from './categories.schema.js';
 
 export interface CategoryDto {
@@ -63,6 +64,14 @@ export async function createCategory(
     createdBy: userId,
   });
 
+  await recordActivity({
+    action: 'category.create',
+    actorId: userId,
+    targetType: 'category',
+    targetId: String(created._id),
+    targetName: created.name,
+  });
+
   return {
     id: String(created._id),
     name: created.name,
@@ -78,6 +87,7 @@ export async function createCategory(
 export async function updateCategory(
   id: string,
   input: UpdateCategoryInput,
+  actorId?: string,
 ): Promise<CategoryDto> {
   const category = await CategoryModel.findById(id);
   if (!category) {
@@ -114,6 +124,16 @@ export async function updateCategory(
 
   await category.save();
 
+  if (actorId) {
+    await recordActivity({
+      action: 'category.update',
+      actorId,
+      targetType: 'category',
+      targetId: String(category._id),
+      targetName: category.name,
+    });
+  }
+
   const documentCount = await DocumentModel.countDocuments({ category: category._id });
 
   return {
@@ -128,7 +148,7 @@ export async function updateCategory(
   };
 }
 
-export async function deleteCategory(id: string): Promise<void> {
+export async function deleteCategory(id: string, actorId?: string): Promise<void> {
   const category = await CategoryModel.findById(id).lean();
   if (!category) {
     throw new ApiError(404, 'CATEGORY_NOT_FOUND', 'Category not found.');
@@ -149,4 +169,14 @@ export async function deleteCategory(id: string): Promise<void> {
   }
 
   await CategoryModel.deleteOne({ _id: id });
+
+  if (actorId) {
+    await recordActivity({
+      action: 'category.delete',
+      actorId,
+      targetType: 'category',
+      targetId: id,
+      targetName: category.name,
+    });
+  }
 }

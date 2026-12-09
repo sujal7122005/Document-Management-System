@@ -8,24 +8,24 @@ import { ChevronLeft, ChevronRight, LucideAngularModule } from 'lucide-angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="flex flex-col gap-3 border-t border-ink-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-col gap-3 border-t border-ink-200 px-4 py-3 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
     >
-      <div class="flex flex-wrap items-center gap-3 text-[13px] text-ink-500">
+      <div class="flex flex-wrap items-center gap-3 text-[13px] text-ink-500 dark:text-ink-400">
         <span class="tabular-nums">
-          Showing <strong class="font-medium text-ink-900">{{ rangeStart() }}</strong>–<strong
-            class="font-medium text-ink-900"
+          Showing <strong class="font-medium text-ink-900 dark:text-white">{{ rangeStart() }}</strong>–<strong
+            class="font-medium text-ink-900 dark:text-white"
             >{{ rangeEnd() }}</strong
           >
-          of <strong class="font-medium text-ink-900">{{ total() }}</strong>
+          of <strong class="font-medium text-ink-900 dark:text-white">{{ total() }}</strong>
         </span>
 
-        <label class="flex items-center gap-1.5 text-[13px] text-ink-500">
+        <label class="flex items-center gap-1.5 text-[13px] text-ink-500 dark:text-ink-400">
           <span>Rows:</span>
           <select
             [value]="limit()"
             (change)="onLimitChange($event)"
             aria-label="Rows per page"
-            class="h-8 rounded-button border border-ink-200 bg-white px-2 text-[13px] text-ink-900 focus:border-cobalt-500 focus:outline-none focus:shadow-focus"
+            class="h-8 rounded-button border border-ink-200 bg-white px-2 text-[13px] text-ink-900 focus:border-cobalt-500 focus:outline-none focus:shadow-focus dark:border-white/15 dark:bg-[#0B1020] dark:text-ink-100"
           >
             @for (size of pageSizeOptions(); track size) {
               <option [value]="size">{{ size }}</option>

@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Spreadme Document Management System API
+  title: VaultFlow Document Management System API
   version: 1.0.0
-  description: REST API for Spreadme DMS — Authentication, Categories, Documents (Cloudinary + MongoDB), and Dashboard Summary.
+  description: REST API for VaultFlow DMS — Authentication, Profile, Categories, Documents, Bulk Actions, Activity Audit Log, and Dashboard.
 servers:
   - url: http://localhost:5000/api/v1
     description: Local development
@@ -302,6 +302,135 @@ paths:
                     $ref: '#/components/schemas/User'
         '401':
           description: Unauthenticated
+  /auth/stats:
+    get:
+      summary: Get personal upload count and storage usage for the current user
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: User upload statistics
+  /auth/profile:
+    patch:
+      summary: Update current user display name
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+      responses:
+        '200':
+          description: Profile updated
+  /auth/password:
+    patch:
+      summary: Change current user password
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+      responses:
+        '200':
+          description: Password updated
+        '400':
+          description: Current password incorrect or validation error
+  /documents/bulk-move:
+    post:
+      summary: Move multiple documents to a target category
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, categoryId]
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: string
+                categoryId:
+                  type: string
+      responses:
+        '200':
+          description: Documents moved
+  /documents/bulk-delete:
+    post:
+      summary: Delete multiple documents (owner or admin)
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Documents deleted
+        '403':
+          description: Forbidden for one or more documents
+  /activity:
+    get:
+      summary: List paginated audit activity log entries
+      tags: [Activity]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: query
+          name: action
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Paginated activity entries
   /categories:
     get:
       summary: List all categories with document counts

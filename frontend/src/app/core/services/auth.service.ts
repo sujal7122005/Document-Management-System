@@ -4,7 +4,14 @@ import { Router } from '@angular/router';
 import { Observable, firstValueFrom, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiSuccess } from '../models/api.model';
-import { LoginPayload, RegisterPayload, User } from '../models/user.model';
+import {
+  ChangePasswordPayload,
+  LoginPayload,
+  RegisterPayload,
+  UpdateProfilePayload,
+  User,
+  UserStats,
+} from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -54,5 +61,21 @@ export class AuthService {
 
   clearSession(): void {
     this.userSignal.set(null);
+  }
+
+  updateProfile(payload: UpdateProfilePayload): Observable<ApiSuccess<User>> {
+    return this.http.patch<ApiSuccess<User>>(`${this.baseUrl}/profile`, payload).pipe(
+      tap((res) => {
+        this.userSignal.set(res.data);
+      }),
+    );
+  }
+
+  changePassword(payload: ChangePasswordPayload): Observable<ApiSuccess<{ updated: boolean }>> {
+    return this.http.patch<ApiSuccess<{ updated: boolean }>>(`${this.baseUrl}/password`, payload);
+  }
+
+  getStats(): Observable<ApiSuccess<UserStats>> {
+    return this.http.get<ApiSuccess<UserStats>>(`${this.baseUrl}/stats`);
   }
 }

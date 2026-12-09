@@ -69,7 +69,24 @@ export const downloadQuerySchema = z.object({
     .transform((val) => val === 'true'),
 });
 
+export const bulkDeleteDocumentsSchema = z.object({
+  ids: z
+    .array(objectIdSchema)
+    .min(1, 'Select at least one document.')
+    .max(50, 'Cannot process more than 50 documents at once.'),
+});
+
+export const bulkMoveDocumentsSchema = z.object({
+  ids: z
+    .array(objectIdSchema)
+    .min(1, 'Select at least one document.')
+    .max(50, 'Cannot process more than 50 documents at once.'),
+  categoryId: objectIdSchema,
+});
+
 export type UploadDocumentBody = z.infer<typeof uploadDocumentBodySchema>;
 export type UpdateDocumentBody = z.infer<typeof updateDocumentBodySchema>;
 export type ListDocumentsQuery = z.infer<typeof listDocumentsQuerySchema>;
 export type DownloadQuery = z.infer<typeof downloadQuerySchema>;
+export type BulkDeleteDocumentsBody = z.infer<typeof bulkDeleteDocumentsSchema>;
+export type BulkMoveDocumentsBody = z.infer<typeof bulkMoveDocumentsSchema>;

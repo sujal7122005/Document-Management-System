@@ -79,7 +79,7 @@ const SWATCH_PALETTE = [
         />
 
         <div>
-          <span class="mb-2 block text-sm font-medium text-ink-900">Badge color</span>
+          <span class="mb-2 block text-sm font-medium text-ink-900 dark:text-ink-100">Badge color</span>
           <div class="flex flex-wrap items-center gap-2">
             @for (swatch of swatches; track swatch) {
               <button

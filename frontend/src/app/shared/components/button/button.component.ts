@@ -45,10 +45,12 @@ export class ButtonComponent {
     const widthClass = this.fullWidth() ? 'w-full' : '';
 
     const variantMap: Record<ButtonVariant, string> = {
-      primary: 'bg-cobalt-600 text-white hover:bg-cobalt-700 active:bg-cobalt-700 shadow-card',
+      primary:
+        'bg-cobalt-600 text-white hover:bg-cobalt-700 active:bg-cobalt-700 shadow-card',
       secondary:
-        'bg-white text-ink-900 border border-ink-200 hover:bg-ink-50 hover:border-ink-300 shadow-card',
-      ghost: 'bg-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900',
+        'bg-white text-ink-900 border border-ink-200 hover:bg-ink-50 hover:border-ink-300 shadow-card dark:bg-[#151D35] dark:text-ink-100 dark:border-white/15 dark:hover:bg-[#1C2644]',
+      ghost:
+        'bg-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-white/10 dark:hover:text-white',
       danger: 'bg-danger text-white hover:opacity-95 shadow-card',
     };
 

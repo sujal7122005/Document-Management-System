@@ -31,7 +31,7 @@ let nextSelectId = 0;
   template: `
     <div class="w-full">
       @if (label()) {
-        <label [for]="selectId" class="mb-1.5 block text-sm font-medium text-ink-900">
+        <label [for]="selectId" class="mb-1.5 block text-sm font-medium text-ink-900 dark:text-ink-100">
           {{ label() }}
           @if (required()) {
             <span class="text-danger" aria-hidden="true">*</span>
@@ -104,10 +104,10 @@ export class SelectComponent implements ControlValueAccessor {
 
   protected readonly selectClasses = computed(() => {
     const base =
-      'h-10 w-full appearance-none rounded-input border bg-white pl-3 pr-9 text-sm text-ink-900 transition-colors duration-150 focus:outline-none disabled:cursor-not-allowed disabled:border-ink-300 disabled:bg-ink-50 disabled:text-ink-500';
+      'h-10 w-full appearance-none rounded-input border bg-white pl-3 pr-9 text-sm text-ink-900 transition-colors duration-150 focus:outline-none disabled:cursor-not-allowed disabled:border-ink-300 disabled:bg-ink-50 disabled:text-ink-500 dark:bg-[#0B1020] dark:text-ink-100 dark:disabled:border-white/10 dark:disabled:bg-white/5';
     const borderClass = this.error()
       ? 'border-danger focus:border-danger focus:shadow-[0_0_0_3px_rgba(192,57,43,0.18)]'
-      : 'border-ink-200 focus:border-cobalt-500 focus:shadow-focus';
+      : 'border-ink-200 dark:border-white/15 focus:border-cobalt-500 focus:shadow-focus';
     return `${base} ${borderClass}`.trim();
   });
 

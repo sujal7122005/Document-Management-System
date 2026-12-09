@@ -101,7 +101,7 @@ interface DuplicateMatch {
 
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5" novalidate>
           <div>
-            <span class="mb-1.5 block text-sm font-medium text-ink-900">
+            <span class="mb-1.5 block text-sm font-medium text-ink-900 dark:text-ink-100">
               Document file <span class="text-danger" aria-hidden="true">*</span>
             </span>
             <app-file-dropzone
@@ -160,7 +160,7 @@ interface DuplicateMatch {
             </div>
           }
 
-          <div class="flex flex-wrap items-center justify-end gap-3 border-t border-ink-200 pt-5">
+          <div class="flex flex-wrap items-center justify-end gap-3 border-t border-ink-200 pt-5 dark:border-white/10">
             @if (uploading()) {
               <app-button type="button" variant="secondary" (click)="cancelUpload()">
                 Cancel upload

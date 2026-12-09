@@ -55,6 +55,19 @@ export class DocumentService {
     return this.http.delete<ApiSuccess<{ deleted: boolean }>>(`${this.baseUrl}/${id}`);
   }
 
+  bulkMove(ids: string[], categoryId: string): Observable<ApiSuccess<{ modifiedCount: number }>> {
+    return this.http.post<ApiSuccess<{ modifiedCount: number }>>(`${this.baseUrl}/bulk-move`, {
+      ids,
+      categoryId,
+    });
+  }
+
+  bulkDelete(ids: string[]): Observable<ApiSuccess<{ deletedCount: number }>> {
+    return this.http.post<ApiSuccess<{ deletedCount: number }>>(`${this.baseUrl}/bulk-delete`, {
+      ids,
+    });
+  }
+
   download(id: string, inline = false): Observable<HttpResponse<Blob>> {
     const params = inline ? new HttpParams().set('inline', 'true') : undefined;
     return this.http.get(`${this.baseUrl}/${id}/download`, {

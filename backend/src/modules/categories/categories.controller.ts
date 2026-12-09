@@ -17,12 +17,12 @@ export async function create(req: Request, res: Response): Promise<void> {
 export async function update(req: Request, res: Response): Promise<void> {
   const { id } = req.validated?.params as { id: string };
   const input = req.validated?.body as UpdateCategoryInput;
-  const category = await categoriesService.updateCategory(id, input);
+  const category = await categoriesService.updateCategory(id, input, req.user!.id);
   sendSuccess(res, category);
 }
 
 export async function remove(req: Request, res: Response): Promise<void> {
   const { id } = req.validated?.params as { id: string };
-  await categoriesService.deleteCategory(id);
+  await categoriesService.deleteCategory(id, req.user!.id);
   sendSuccess(res, { deleted: true });
 }

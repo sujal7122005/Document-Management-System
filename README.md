@@ -1,15 +1,16 @@
-# Spreadme Document Management System
+# VaultFlow — Intelligent Document Workspace
 
-A full-stack enterprise document management web application (**Spreadme DMS**) built with **Angular 19**, **Tailwind CSS 3.4**, **Node.js 20+ / Express 5**, **MongoDB / Mongoose 8**, and **Cloudinary**.
+A modern, full-stack enterprise document management web application (**VaultFlow**) built with **Angular 19**, **Tailwind CSS 3.4**, **Node.js 20+ / Express 5**, **MongoDB / Mongoose 8**, and **Cloudinary**.
 
 ## Features
 
-- **Authentication & Role-Based Access**: Register, sign in, and sign out with `httpOnly` JWT cookies, `bcrypt` password hashing, and CSRF custom-header protection.
-- **Verified File Uploads**: Upload `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.png`, and `.jpg`/`.jpeg` files up to **10 MB** with client pre-checks, Multer memory limits, `file-type` magic-byte verification, SHA-256 duplicate rejection (`409`), and private Cloudinary storage.
-- **Search, Filter, Sort & Pagination**: Debounced search across document name, description, and original filename; category filter; newest/oldest sort; server-side pagination synced with URL query parameters.
+- **Authentication, Profile & Security**: Register, sign in, and manage profile details or change passwords (`/settings`) with `httpOnly` JWT cookies, `bcrypt` password hashing, and CSRF custom-header protection.
+- **Light & Dark Mode + Glassmorphic Shell**: Smooth theme toggle persisted in `localStorage` with OS preference detection, translucent sticky topbar, and responsive sidebar/drawer navigation.
+- **Verified File Uploads**: Upload `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.png`, and `.jpg`/`.jpeg` files up to **10 MB** with client pre-checks, Multer 2 memory limits, `file-type` magic-byte verification, SHA-256 duplicate rejection (`409`), and private Cloudinary storage.
+- **Search, Filter, Sort, Pagination & Bulk Actions**: Debounced search, category filter, newest/oldest sort, URL-synced server pagination, plus multi-select checkboxes for **Bulk Move** and **Bulk Delete**.
 - **Inline Preview, Metadata Editing & Secure Streaming Downloads**: Stream private Cloudinary files through the backend with short-lived signed URLs, inline preview for images and PDFs, metadata editing (`PATCH`), and owner/admin-restricted deletion with storage compensation.
-- **Category Management**: Create, edit, and delete color-coded categories (`Contracts`, `Invoices`, `Reports`, `HR`, and protected system category `Other`), blocking deletion if documents are still assigned.
-- **Dashboard Summary**: Live totals, UTC calendar-month uploads, category distribution bars, total storage used, and 5 most recently uploaded documents.
+- **Activity Audit Log**: Dedicated `/activity` timeline tracking uploads, downloads, edits, deletes, bulk actions, and category updates with action filters and pagination.
+- **Interactive Dashboard**: Quick-action cards, interactive SVG category donut chart, storage-by-file-format breakdown (`PDF`, `Word`, `Excel`, `Image`), UTC calendar-month stats, and recent uploads.
 
 ## Tech Stack
 

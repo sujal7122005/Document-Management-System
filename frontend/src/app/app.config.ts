@@ -13,6 +13,7 @@ import { routes } from './app.routes';
 import { credentialsInterceptor } from './core/interceptors/credentials.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { AuthService } from './core/services/auth.service';
+import { ThemeService } from './core/services/theme.service';
 
 @Injectable({ providedIn: 'root' })
 export class AppTitleStrategy extends TitleStrategy {
@@ -20,7 +21,7 @@ export class AppTitleStrategy extends TitleStrategy {
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
     const routeTitle = this.buildTitle(snapshot);
-    this.title.setTitle(routeTitle ? `${routeTitle} — Spreadme DMS` : 'Spreadme DMS');
+    this.title.setTitle(routeTitle ? `${routeTitle} — VaultFlow` : 'VaultFlow — Document Workspace');
   }
 }
 
@@ -35,7 +36,10 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([credentialsInterceptor, errorInterceptor])),
-    provideAppInitializer(() => inject(AuthService).initialize()),
+    provideAppInitializer(() => {
+      inject(ThemeService).init();
+      return inject(AuthService).initialize();
+    }),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     { provide: LucideIconConfig, useFactory: provideLucideDefaults },
   ],

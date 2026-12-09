@@ -27,11 +27,11 @@ function passwordComplexityValidator(control: AbstractControl<string>): Validati
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div>
-      <h2 class="font-display text-2xl font-bold tracking-tight text-ink-900">
-        Create your account
+      <h2 class="font-display text-2xl font-bold tracking-tight text-ink-900 dark:text-white">
+        Create your VaultFlow account
       </h2>
-      <p class="mt-1.5 text-sm text-ink-500">
-        Join your team on Spreadme DMS to upload and organize documents.
+      <p class="mt-1.5 text-sm text-ink-500 dark:text-ink-400">
+        Join your team on VaultFlow to upload, organize, and track documents.
       </p>
 
       @if (serverError()) {
@@ -88,11 +88,11 @@ function passwordComplexityValidator(control: AbstractControl<string>): Validati
         </div>
       </form>
 
-      <p class="mt-6 text-center text-sm text-ink-500">
+      <p class="mt-6 text-center text-sm text-ink-500 dark:text-ink-400">
         Already have an account?
         <a
           routerLink="/login"
-          class="font-semibold text-cobalt-600 hover:text-cobalt-700 hover:underline focus-visible:outline-none focus-visible:underline"
+          class="font-semibold text-cobalt-600 hover:text-cobalt-700 hover:underline focus-visible:outline-none focus-visible:underline dark:text-cobalt-300"
         >
           Sign in
         </a>

@@ -68,6 +68,22 @@ export const routes: Routes = [
             (m) => m.CategoryListComponent,
           ),
       },
+      {
+        path: 'activity',
+        title: 'Activity Log',
+        loadComponent: () =>
+          import('./features/activity/activity-log.component').then(
+            (m) => m.ActivityLogComponent,
+          ),
+      },
+      {
+        path: 'settings',
+        title: 'Account Settings',
+        loadComponent: () =>
+          import('./features/settings/profile-settings.component').then(
+            (m) => m.ProfileSettingsComponent,
+          ),
+      },
     ],
   },
   {

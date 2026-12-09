@@ -336,4 +336,48 @@ describe('Documents API', () => {
     expect(adminDel.status).toBe(200);
     expect(await DocumentModel.findById(docId)).toBeNull();
   });
+
+  it('supports bulk-move and bulk-delete with ownership checks', async () => {
+    const ownerAgent = await registerAgent('bulk-owner@example.com', 'Bulk Owner');
+    const otherAgent = await registerAgent('bulk-other@example.com', 'Other User');
+    const contracts = await CategoryModel.findOne({ name: 'Contracts' });
+    const reports = await CategoryModel.findOne({ name: 'Reports' });
+
+    const up1 = await ownerAgent
+      .post('/api/v1/documents')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .field('name', 'Bulk One')
+      .field('categoryId', String(contracts!._id))
+      .attach('file', PDF_BYTES('bulk-1'), 'bulk1.pdf');
+
+    const up2 = await ownerAgent
+      .post('/api/v1/documents')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .field('name', 'Bulk Two')
+      .field('categoryId', String(contracts!._id))
+      .attach('file', PDF_BYTES('bulk-2'), 'bulk2.pdf');
+
+    const ids = [up1.body.data.id as string, up2.body.data.id as string];
+
+    const moveRes = await ownerAgent
+      .post('/api/v1/documents/bulk-move')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({ ids, categoryId: String(reports!._id) });
+    expect(moveRes.status).toBe(200);
+    expect(moveRes.body.data.modifiedCount).toBe(2);
+
+    const forbiddenBulkDel = await otherAgent
+      .post('/api/v1/documents/bulk-delete')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({ ids });
+    expect(forbiddenBulkDel.status).toBe(403);
+
+    const okBulkDel = await ownerAgent
+      .post('/api/v1/documents/bulk-delete')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .send({ ids });
+    expect(okBulkDel.status).toBe(200);
+    expect(okBulkDel.body.data.deletedCount).toBe(2);
+    expect(await DocumentModel.countDocuments({ _id: { $in: ids } })).toBe(0);
+  });
 });

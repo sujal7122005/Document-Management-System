@@ -18,7 +18,7 @@ export interface ConfirmDialogData {
   imports: [LucideAngularModule, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="w-full max-w-md rounded-modal border border-ink-200 bg-white p-6 shadow-popover">
+    <div class="w-full max-w-md rounded-modal border border-ink-200 bg-white p-6 shadow-popover dark:border-white/10 dark:bg-[#0F1629]">
       <div class="flex items-start gap-4">
         <div
           class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
@@ -30,12 +30,12 @@ export interface ConfirmDialogData {
           <lucide-icon [img]="alertIcon" [size]="20" [strokeWidth]="1.75" />
         </div>
         <div class="min-w-0 flex-1">
-          <h2 class="font-display text-lg font-semibold text-ink-900">{{ data.title }}</h2>
-          <p class="mt-1.5 text-sm leading-relaxed text-ink-600">
+          <h2 class="font-display text-lg font-semibold text-ink-900 dark:text-white">{{ data.title }}</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
             {{ data.message }}
           </p>
           @if (data.itemName) {
-            <p class="mt-2 truncate rounded-lg border border-ink-200 bg-ink-50 px-3 py-2 text-sm font-medium text-ink-900">
+            <p class="mt-2 truncate rounded-lg border border-ink-200 bg-ink-50 px-3 py-2 text-sm font-medium text-ink-900 dark:border-white/10 dark:bg-[#0B1020] dark:text-white">
               {{ data.itemName }}
             </p>
           }
