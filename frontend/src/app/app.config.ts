@@ -1,11 +1,18 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
-import { provideRouter, TitleStrategy } from '@angular/router';
-import { LucideIconConfig } from 'lucide-angular';
-import { Injectable, inject } from '@angular/core';
+import {
+  ApplicationConfig,
+  Injectable,
+  inject,
+  provideAppInitializer,
+  provideZoneChangeDetection,
+} from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
-import { RouterStateSnapshot } from '@angular/router';
+import { RouterStateSnapshot, TitleStrategy, provideRouter } from '@angular/router';
+import { LucideIconConfig } from 'lucide-angular';
 import { routes } from './app.routes';
+import { credentialsInterceptor } from './core/interceptors/credentials.interceptor';
+import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { AuthService } from './core/services/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class AppTitleStrategy extends TitleStrategy {
@@ -27,7 +34,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([credentialsInterceptor, errorInterceptor])),
+    provideAppInitializer(() => inject(AuthService).initialize()),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     { provide: LucideIconConfig, useFactory: provideLucideDefaults },
   ],

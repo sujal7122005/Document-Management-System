@@ -18,6 +18,7 @@ import { notFound } from './middlewares/notFound.js';
 import { globalLimiter } from './middlewares/rateLimiters.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { categoriesRouter } from './modules/categories/categories.routes.js';
+import { documentsRouter } from './modules/documents/documents.routes.js';
 import { sendSuccess } from './utils/response.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -97,6 +98,7 @@ export function createApp() {
   });
   apiRouter.use('/auth', authRouter);
   apiRouter.use('/categories', categoriesRouter);
+  apiRouter.use('/documents', documentsRouter);
 
   app.use(env.API_PREFIX, apiRouter);
 

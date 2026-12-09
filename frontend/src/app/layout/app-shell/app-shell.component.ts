@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   FileText,
@@ -12,6 +12,7 @@ import {
   LucideAngularModule,
 } from 'lucide-angular';
 import { User } from '../../core/models/user.model';
+import { AuthService } from '../../core/services/auth.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 
 @Component({
@@ -80,7 +81,7 @@ import { ButtonComponent } from '../../shared/components/button/button.component
         </nav>
 
         <div class="border-t border-white/10 p-3">
-          @if (currentUser(); as user) {
+          @if (activeUser(); as user) {
             <div class="flex items-center gap-3 rounded-lg bg-[#151C32] px-3 py-2.5">
               <div
                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt-600 font-display text-xs font-semibold text-white"
@@ -100,7 +101,7 @@ import { ButtonComponent } from '../../shared/components/button/button.component
               </div>
               <button
                 type="button"
-                (click)="logoutRequested.emit()"
+                (click)="handleLogout()"
                 aria-label="Sign out"
                 title="Sign out"
                 class="rounded-lg p-1.5 text-ink-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:shadow-focus"
@@ -150,9 +151,12 @@ import { ButtonComponent } from '../../shared/components/button/button.component
   `,
 })
 export class AppShellComponent {
+  private readonly authService = inject(AuthService);
+
   readonly currentUser = input<User | null>(null);
   readonly logoutRequested = output<void>();
 
+  protected readonly activeUser = computed(() => this.currentUser() ?? this.authService.currentUser());
   protected readonly mobileMenuOpen = signal<boolean>(false);
 
   protected readonly menuIcon = Menu;
@@ -181,6 +185,11 @@ export class AppShellComponent {
 
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+  }
+
+  protected handleLogout(): void {
+    this.logoutRequested.emit();
+    this.authService.logout().subscribe();
   }
 
   protected initialsOf(name: string): string {

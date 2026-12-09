@@ -1,10 +1,33 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
 import { AppShellComponent } from './layout/app-shell/app-shell.component';
+import { AuthLayoutComponent } from './layout/auth-layout/auth-layout.component';
 
 export const routes: Routes = [
   {
     path: '',
+    component: AuthLayoutComponent,
+    canActivate: [guestGuard],
+    children: [
+      {
+        path: 'login',
+        title: 'Sign In',
+        loadComponent: () =>
+          import('./features/auth/login/login.component').then((m) => m.LoginComponent),
+      },
+      {
+        path: 'register',
+        title: 'Create Account',
+        loadComponent: () =>
+          import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
+      },
+    ],
+  },
+  {
+    path: '',
     component: AppShellComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
@@ -17,19 +40,33 @@ export const routes: Routes = [
         path: 'documents',
         title: 'Documents',
         loadComponent: () =>
-          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+          import('./features/documents/document-list/document-list.component').then(
+            (m) => m.DocumentListComponent,
+          ),
       },
       {
         path: 'documents/upload',
         title: 'Upload Document',
         loadComponent: () =>
-          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+          import('./features/documents/document-upload/document-upload.component').then(
+            (m) => m.DocumentUploadComponent,
+          ),
+      },
+      {
+        path: 'documents/:id',
+        title: 'Document Details',
+        loadComponent: () =>
+          import('./features/documents/document-detail/document-detail.component').then(
+            (m) => m.DocumentDetailComponent,
+          ),
       },
       {
         path: 'categories',
         title: 'Categories',
         loadComponent: () =>
-          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+          import('./features/categories/category-list/category-list.component').then(
+            (m) => m.CategoryListComponent,
+          ),
       },
     ],
   },
