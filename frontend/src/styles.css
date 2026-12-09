@@ -1,0 +1,89 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@angular/cdk/overlay-prebuilt.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #2a4bc9;
+  --color-primary-hover: #213aa0;
+  --color-primary-soft: #eef3ff;
+  --color-focus-ring: rgba(59, 100, 232, 0.28);
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-border: #e1e5ec;
+  --color-text: #121829;
+  --color-text-muted: #6b7689;
+  --color-sidebar: #0b1020;
+  --color-danger: #c0392b;
+  --color-success: #12805c;
+  --color-warning: #b7791f;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-popover: 0 8px 24px -4px rgba(16, 24, 40, 0.12);
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.dms-dialog-backdrop {
+  background: rgba(11, 16, 32, 0.52);
+  backdrop-filter: blur(2px);
+}
+
+.dms-dialog-panel {
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+@keyframes dms-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.dms-skeleton {
+  background: linear-gradient(90deg, #eef0f5 25%, #f5f7fb 50%, #eef0f5 75%);
+  background-size: 200% 100%;
+  animation: dms-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

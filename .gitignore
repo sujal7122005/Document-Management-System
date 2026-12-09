@@ -1,0 +1,25 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build & test outputs
+dist/
+coverage/
+.angular/
+tmp/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
