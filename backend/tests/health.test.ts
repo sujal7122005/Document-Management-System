@@ -33,4 +33,10 @@ describe('Health & System Routes', () => {
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe('CSRF_HEADER_REQUIRED');
   });
+
+  it('GET /api/docs/ serves Swagger UI documentation', async () => {
+    const res = await request(app).get('/api/docs/');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Swagger UI');
+  });
 });

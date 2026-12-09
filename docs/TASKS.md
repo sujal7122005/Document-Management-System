@@ -12,6 +12,6 @@ Track progress across the 11 implementation tasks. Statuses: **To Do**, **In Pro
 | 6 | Create Document APIs | Completed | 2026-12-09 | 2026-12-09 | Upload pipeline, list/search/filter/sort/pagination, detail, stream download, PATCH, delete + tests |
 | 7 | Create document upload UI (plus login/register, guards, API services) | Completed | 2026-12-09 | 2026-12-09 | Auth/Category/Document services, interceptors, guards, Login, Register, Upload UI |
 | 8 | Create listing and search/filter UI (plus Categories page) | Completed | 2026-12-09 | 2026-12-09 | Document list (search, filter, sort, pagination, URL sync, mobile cards) & Categories CRUD |
-| 9 | Implement download/delete functionality (detail page and preview) | In Progress | 2026-12-09 |  |  |
-| 10 | Create Dashboard (API and UI) | To Do |  |  |  |
-| 11 | Validation, testing, bug fixing, documentation | To Do |  |  |  |
+| 9 | Implement download/delete functionality (detail page and preview) | Completed | 2026-12-09 | 2026-12-09 | Detail page, inline image/PDF preview, blob download, PATCH edit dialog, delete confirm |
+| 10 | Create Dashboard (API and UI) | Completed | 2026-12-09 | 2026-12-09 | Dashboard summary endpoint (UTC month, breakdown, recent 5) + Dashboard UI |
+| 11 | Validation, testing, bug fixing, documentation | Completed | 2026-12-09 | 2026-12-09 | Full OpenAPI spec, 29 backend tests (92.23% cov), 15 frontend specs, README/API/TESTING/AI_USAGE docs |

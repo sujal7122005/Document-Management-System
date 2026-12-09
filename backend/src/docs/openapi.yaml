@@ -2,9 +2,171 @@ openapi: 3.0.3
 info:
   title: Spreadme Document Management System API
   version: 1.0.0
-  description: REST API for Spreadme DMS (Authentication, Categories, Documents, and Dashboard).
+  description: REST API for Spreadme DMS — Authentication, Categories, Documents (Cloudinary + MongoDB), and Dashboard Summary.
 servers:
+  - url: http://localhost:5000/api/v1
+    description: Local development
   - url: /api/v1
+    description: Relative base path
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: dms_token
+  parameters:
+    CsrfHeader:
+      in: header
+      name: X-Requested-With
+      required: true
+      schema:
+        type: string
+        enum: [XMLHttpRequest]
+      description: Required on all POST, PUT, PATCH, and DELETE requests for CSRF defense.
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Validation failed.
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+            requestId:
+              type: string
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Sujal Patel
+        email:
+          type: string
+          format: email
+          example: sujal@example.com
+        role:
+          type: string
+          enum: [admin, user]
+        createdAt:
+          type: string
+          format: date-time
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Contracts
+        description:
+          type: string
+          example: Client and vendor agreements
+        color:
+          type: string
+          example: '#5B5BD6'
+        isSystem:
+          type: boolean
+        documentCount:
+          type: integer
+          example: 4
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Q4 Vendor Agreement
+        description:
+          type: string
+        category:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            color:
+              type: string
+        originalFileName:
+          type: string
+          example: vendor-msa.pdf
+        mimeType:
+          type: string
+          example: application/pdf
+        extension:
+          type: string
+          example: pdf
+        sizeBytes:
+          type: integer
+          example: 245760
+        uploadedBy:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+    DashboardSummary:
+      type: object
+      properties:
+        totalDocuments:
+          type: integer
+        uploadedThisMonth:
+          type: integer
+        categoryCount:
+          type: integer
+        totalStorageBytes:
+          type: integer
+        documentsByCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              categoryId:
+                type: string
+              name:
+                type: string
+              color:
+                type: string
+              count:
+                type: integer
+        recentDocuments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
 paths:
   /health:
     get:
@@ -12,7 +174,123 @@ paths:
       tags: [System]
       responses:
         '200':
-          description: API is healthy
+          description: Service is healthy
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  status: ok
+                  uptime: 42.15
+  /auth/register:
+    post:
+      summary: Register a new user account
+      tags: [Auth]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 80
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 10
+                  maxLength: 72
+            example:
+              name: Sujal Patel
+              email: sujal@example.com
+              password: Password123
+      responses:
+        '201':
+          description: Account created and httpOnly session cookie set
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  id: 675700a1b2c3d4e5f6000001
+                  name: Sujal Patel
+                  email: sujal@example.com
+                  role: user
+        '400':
+          description: Validation error
+        '409':
+          description: Email already taken (EMAIL_TAKEN)
+  /auth/login:
+    post:
+      summary: Sign in with email and password
+      tags: [Auth]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+            example:
+              email: admin@example.com
+              password: ChangeMe#12345
+      responses:
+        '200':
+          description: Authenticated and httpOnly cookie set
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  id: 675700a1b2c3d4e5f6000000
+                  name: Workspace Admin
+                  email: admin@example.com
+                  role: admin
+        '401':
+          description: Invalid credentials (INVALID_CREDENTIALS)
+  /auth/logout:
+    post:
+      summary: Clear authentication cookie
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  loggedOut: true
+        '401':
+          description: Unauthenticated
+  /auth/me:
+    get:
+      summary: Get the currently signed-in user
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Current user profile
           content:
             application/json:
               schema:
@@ -20,13 +298,337 @@ paths:
                 properties:
                   success:
                     type: boolean
-                    example: true
                   data:
-                    type: object
-                    properties:
-                      status:
-                        type: string
-                        example: ok
-                      uptime:
-                        type: number
-                        example: 12.34
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthenticated
+  /categories:
+    get:
+      summary: List all categories with document counts
+      tags: [Categories]
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Sorted category list
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 675700a1b2c3d4e5f6000010
+                    name: Contracts
+                    description: Client and vendor agreements
+                    color: '#5B5BD6'
+                    isSystem: false
+                    documentCount: 3
+        '401':
+          description: Unauthenticated
+    post:
+      summary: Create a category
+      tags: [Categories]
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 40
+                description:
+                  type: string
+                  maxLength: 200
+                color:
+                  type: string
+                  pattern: '^#[0-9a-fA-F]{6}$'
+            example:
+              name: Legal
+              description: Board resolutions and filings
+              color: '#2A4BC9'
+      responses:
+        '201':
+          description: Category created
+        '409':
+          description: Case-insensitive duplicate (CATEGORY_EXISTS)
+  /categories/{id}:
+    put:
+      summary: Update a category
+      tags: [Categories]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                color:
+                  type: string
+      responses:
+        '200':
+          description: Category updated
+        '403':
+          description: System category cannot be renamed (CATEGORY_PROTECTED)
+        '404':
+          description: Category not found
+        '409':
+          description: Duplicate name (CATEGORY_EXISTS)
+    delete:
+      summary: Delete a category
+      tags: [Categories]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: Category deleted
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  deleted: true
+        '403':
+          description: Protected system category (CATEGORY_PROTECTED)
+        '404':
+          description: Category not found
+        '409':
+          description: Category has documents (CATEGORY_IN_USE)
+  /documents:
+    get:
+      summary: Search, filter, sort, and paginate documents
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [newest, oldest]
+            default: newest
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: Paginated document list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Document'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+    post:
+      summary: Upload a verified document to private Cloudinary storage
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, name, categoryId]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 150
+                categoryId:
+                  type: string
+                description:
+                  type: string
+                  maxLength: 1000
+      responses:
+        '201':
+          description: Document uploaded
+        '400':
+          description: Validation error or empty file
+        '404':
+          description: Category not found
+        '409':
+          description: Duplicate SHA-256 content (DUPLICATE_DOCUMENT)
+        '413':
+          description: File exceeds 10 MB limit (FILE_TOO_LARGE)
+        '415':
+          description: Disallowed extension or magic-byte mismatch
+  /documents/{id}:
+    get:
+      summary: Get document metadata by id
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Document details
+        '400':
+          description: Invalid ObjectId
+        '404':
+          description: Document not found
+    patch:
+      summary: Update document display name, category, or description
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                categoryId:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Document updated
+        '404':
+          description: Document or category not found
+    delete:
+      summary: Delete a document (uploader or admin only)
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: Document and storage asset deleted
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  deleted: true
+        '403':
+          description: Forbidden (not uploader or admin)
+        '404':
+          description: Document not found
+        '502':
+          description: Cloud storage delete failed (database record preserved)
+  /documents/{id}/download:
+    get:
+      summary: Stream the document file bytes (attachment or inline preview)
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: inline
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Binary file stream with Content-Disposition and nosniff headers
+        '404':
+          description: Document not found
+        '502':
+          description: Storage unavailable
+  /dashboard/summary:
+    get:
+      summary: Retrieve workspace summary metrics, category breakdown, and 5 recent documents
+      tags: [Dashboard]
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Dashboard summary payload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/DashboardSummary'
+        '401':
+          description: Unauthenticated
