@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import {
   FileCheck2,
-  FileText,
   FolderTree,
   Lock,
   LucideAngularModule,
@@ -10,11 +9,12 @@ import {
   Sun,
 } from 'lucide-angular';
 import { ThemeService } from '../../core/services/theme.service';
+import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-logo.component';
 
 @Component({
   selector: 'app-auth-layout',
   standalone: true,
-  imports: [RouterOutlet, LucideAngularModule],
+  imports: [RouterLink, RouterOutlet, LucideAngularModule, BrandLogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex min-h-screen flex-col bg-white transition-colors duration-150 dark:bg-[#070B16] min-[900px]:flex-row">
@@ -29,14 +29,18 @@ import { ThemeService } from '../../core/services/theme.service';
           aria-hidden="true"
         ></div>
 
-        <div class="relative z-10 flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cobalt-500 to-cobalt-700 text-white shadow-card">
-            <lucide-icon [img]="logoIcon" [size]="20" [strokeWidth]="1.75" />
-          </div>
-          <div>
-            <p class="font-display text-lg font-bold tracking-tight">VaultFlow</p>
-            <p class="text-xs text-cobalt-300">Intelligent Document Workspace</p>
-          </div>
+        <div class="relative z-10 flex items-center">
+          <a
+            routerLink="/"
+            class="inline-flex rounded-lg focus-visible:outline-none focus-visible:shadow-focus"
+          >
+            <app-brand-logo
+              [size]="40"
+              [showWordmark]="true"
+              [darkSurface]="true"
+              subtitle="Intelligent Document Workspace"
+            />
+          </a>
         </div>
 
         <div class="relative z-10 my-auto max-w-md space-y-6">
@@ -85,11 +89,17 @@ import { ThemeService } from '../../core/services/theme.service';
         </button>
 
         <div class="mx-auto w-full max-w-md">
-          <div class="mb-8 flex items-center gap-2.5 min-[900px]:hidden">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cobalt-600 text-white">
-              <lucide-icon [img]="logoIcon" [size]="18" [strokeWidth]="1.75" />
-            </span>
-            <span class="font-display text-lg font-bold text-ink-900 dark:text-white">VaultFlow</span>
+          <div class="mb-8 min-[900px]:hidden">
+            <a
+              routerLink="/"
+              class="inline-flex rounded-lg focus-visible:outline-none focus-visible:shadow-focus"
+            >
+              <app-brand-logo
+                [size]="36"
+                [showWordmark]="true"
+                subtitle="Document Workspace"
+              />
+            </a>
           </div>
 
           <router-outlet />
@@ -100,7 +110,6 @@ import { ThemeService } from '../../core/services/theme.service';
 })
 export class AuthLayoutComponent {
   protected readonly themeService = inject(ThemeService);
-  protected readonly logoIcon = FileText;
   protected readonly sunIcon = Sun;
   protected readonly moonIcon = Moon;
 

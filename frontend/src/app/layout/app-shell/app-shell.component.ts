@@ -30,12 +30,13 @@ import {
 import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-logo.component';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule, ButtonComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule, BrandLogoComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex min-h-screen bg-ink-50 text-ink-900 transition-colors duration-150 dark:bg-[#070B16] dark:text-ink-100">
@@ -57,19 +58,14 @@ import { ButtonComponent } from '../../shared/components/button/button.component
           <a
             routerLink="/dashboard"
             (click)="closeMobileMenu()"
-            class="flex items-center gap-2.5 rounded-lg text-white focus-visible:outline-none focus-visible:shadow-focus"
+            class="flex items-center rounded-lg text-white focus-visible:outline-none focus-visible:shadow-focus"
           >
-            <span
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cobalt-500 to-cobalt-700 text-white shadow-card"
-            >
-              <lucide-icon [img]="fileIcon" [size]="18" [strokeWidth]="1.75" />
-            </span>
-            <span class="flex flex-col leading-none">
-              <span class="font-display text-[15px] font-bold tracking-tight">VaultFlow</span>
-              <span class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-cobalt-300">
-                Document Workspace
-              </span>
-            </span>
+            <app-brand-logo
+              [size]="34"
+              [showWordmark]="true"
+              [darkSurface]="true"
+              subtitle="Document Workspace"
+            />
           </a>
 
           <button
@@ -268,7 +264,6 @@ export class AppShellComponent {
   protected readonly closeIcon = X;
   protected readonly uploadIcon = Upload;
   protected readonly logoutIcon = LogOut;
-  protected readonly fileIcon = FileText;
   protected readonly shieldIcon = ShieldCheck;
   protected readonly sunIcon = Sun;
   protected readonly moonIcon = Moon;
