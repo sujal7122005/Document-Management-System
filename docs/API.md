@@ -49,9 +49,10 @@ Error:
 | `POST` | `/documents` | Yes | Upload multipart file (`file`, `name`, `categoryId`, `description?`) | `400`, `401`, `404`, `409 DUPLICATE_DOCUMENT`, `413 FILE_TOO_LARGE`, `415`, `429`, `502` |
 | `POST` | `/documents/bulk-move` | Yes | Move multiple documents to a category | `400`, `401`, `404` |
 | `POST` | `/documents/bulk-delete` | Yes (owner/admin) | Delete multiple documents & storage assets | `400`, `401`, `403`, `404`, `502` |
-| `GET` | `/documents` | Yes | Search (`search`), filter (`category`), sort (`newest`/`oldest`), paginate (`page`, `limit`) | `400`, `401` |
+| `GET` | `/documents` | Yes | Search (`search`), filter (`category`, `mine`), sort (`newest`/`oldest`), paginate (`page`, `limit`) | `400`, `401` |
 | `GET` | `/documents/:id` | Yes | Document metadata detail | `400`, `401`, `404 DOCUMENT_NOT_FOUND` |
 | `GET` | `/documents/:id/download` | Yes | Stream file bytes (`?inline=true` for preview) | `400`, `401`, `404`, `502 STORAGE_UNAVAILABLE` |
+| `GET` | `/documents/:id/preview` | Yes | Structured JSON preview for `.doc`, `.docx`, `.xls`, `.xlsx` | `400`, `401`, `404`, `422`, `502` |
 | `PATCH` | `/documents/:id` | Yes | Update `name`, `categoryId`, `description` | `400`, `401`, `404` |
 | `DELETE` | `/documents/:id` | Yes (owner/admin) | Delete storage asset and DB record | `400`, `401`, `403 FORBIDDEN`, `404`, `502 STORAGE_DELETE_FAILED` |
 | `GET` | `/dashboard/summary` | Yes | Totals, UTC month count, storage bytes, category & format breakdown, recent 5 | `401` |

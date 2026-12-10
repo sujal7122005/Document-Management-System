@@ -57,6 +57,10 @@ export const listDocumentsQuerySchema = z.object({
     .optional()
     .transform((val) => (val === '' ? undefined : val)),
   category: optionalCategoryParam,
+  mine: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((val) => val === 'true'),
   sort: z.enum(['newest', 'oldest']).default('newest'),
   page: z.coerce.number().int().min(1).default(DEFAULT_PAGE),
   limit: z.coerce.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),

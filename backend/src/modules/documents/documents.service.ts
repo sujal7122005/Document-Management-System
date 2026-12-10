@@ -17,6 +17,7 @@ import {
   uploadDocumentBodySchema,
 } from './documents.schema.js';
 import { recordActivity } from '../activity/activity.service.js';
+import * as previewService from './preview.service.js';
 import * as storageService from './storage.service.js';
 
 export interface DocumentDto {
@@ -163,8 +164,13 @@ export async function uploadDocument(params: {
 
 export async function listDocuments(
   query: ListDocumentsQuery,
+  userId?: string,
 ): Promise<{ items: DocumentDto[]; meta: PaginationMeta }> {
   const filter: FilterQuery<DocumentSchemaType> = {};
+
+  if (query.mine && userId) {
+    filter.uploadedBy = userId;
+  }
 
   if (query.category) {
     filter.category = query.category;
@@ -247,6 +253,27 @@ export async function getDocumentDownload(
     mimeType: doc.mimeType,
     contentDisposition,
   };
+}
+
+async function streamToBuffer(stream: Readable): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
+export async function getDocumentPreview(
+  id: string,
+): Promise<previewService.DocumentPreviewPayload> {
+  const doc = await DocumentModel.findById(id).lean();
+  if (!doc) {
+    throw new ApiError(404, 'DOCUMENT_NOT_FOUND', 'Document not found.');
+  }
+
+  const stream = await storageService.getFileStream(doc.storage);
+  const buffer = await streamToBuffer(stream);
+  return previewService.extractOfficePreview(buffer, doc.extension);
 }
 
 export async function updateDocument(

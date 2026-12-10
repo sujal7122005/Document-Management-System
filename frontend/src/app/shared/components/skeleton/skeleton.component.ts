@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       @case ('stat') {
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           @for (item of rowsArray(); track item) {
-            <div class="rounded-card border border-ink-200 bg-white p-5 shadow-card">
+            <div class="rounded-card border border-ink-200 bg-white p-5 shadow-card dark:border-white/10 dark:bg-[#0F1629]">
               <div class="flex items-start justify-between">
                 <div class="space-y-3">
                   <div class="dms-skeleton h-3.5 w-24 rounded"></div>
@@ -22,11 +22,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         </div>
       }
       @case ('table') {
-        <div class="overflow-hidden rounded-card border border-ink-200 bg-white shadow-card">
-          <div class="border-b border-ink-200 bg-ink-100 px-4 py-3">
+        <div class="overflow-hidden rounded-card border border-ink-200 bg-white shadow-card dark:border-white/10 dark:bg-[#0F1629]">
+          <div class="border-b border-ink-200 bg-ink-100 px-4 py-3 dark:border-white/10 dark:bg-[#151D35]">
             <div class="dms-skeleton h-3.5 w-48 rounded"></div>
           </div>
-          <div class="divide-y divide-ink-200">
+          <div class="divide-y divide-ink-200 dark:divide-white/10">
             @for (row of rowsArray(); track row) {
               <div class="flex items-center gap-4 px-4 py-3.5">
                 <div class="dms-skeleton h-9 w-9 shrink-0 rounded-lg"></div>
@@ -43,11 +43,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       }
       @case ('detail') {
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div class="rounded-card border border-ink-200 bg-white p-6 shadow-card lg:col-span-2">
+          <div class="rounded-card border border-ink-200 bg-white p-6 shadow-card dark:border-white/10 dark:bg-[#0F1629] lg:col-span-2">
             <div class="dms-skeleton mb-4 h-6 w-48 rounded"></div>
             <div class="dms-skeleton h-80 w-full rounded-lg"></div>
           </div>
-          <div class="space-y-4 rounded-card border border-ink-200 bg-white p-6 shadow-card">
+          <div class="space-y-4 rounded-card border border-ink-200 bg-white p-6 shadow-card dark:border-white/10 dark:bg-[#0F1629]">
             <div class="dms-skeleton h-5 w-32 rounded"></div>
             <div class="dms-skeleton h-4 w-full rounded"></div>
             <div class="dms-skeleton h-4 w-4/5 rounded"></div>
@@ -56,9 +56,21 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         </div>
       }
       @default {
-        <div class="space-y-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           @for (row of rowsArray(); track row) {
-            <div class="dms-skeleton h-16 w-full rounded-card"></div>
+            <div class="rounded-card border border-ink-200 bg-white p-4 shadow-card dark:border-white/10 dark:bg-[#0F1629]">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="dms-skeleton h-3 w-3 rounded-full"></div>
+                  <div class="dms-skeleton h-4 w-28 rounded"></div>
+                </div>
+                <div class="dms-skeleton h-5 w-14 rounded-full"></div>
+              </div>
+              <div class="mt-3 space-y-2">
+                <div class="dms-skeleton h-3 w-full rounded"></div>
+                <div class="dms-skeleton h-3 w-3/4 rounded"></div>
+              </div>
+            </div>
           }
         </div>
       }

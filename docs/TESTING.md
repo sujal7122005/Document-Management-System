@@ -18,7 +18,7 @@
 ## 2. Automated Test Summary (Observed 2026-12-09)
 
 ### Backend (`vitest run --coverage`)
-- **Result:** 8 test files passed, **32 of 32 tests passed** (using `mongodb-memory-server` and mocked Cloudinary storage).
+- **Result:** 9 test files passed, **36 of 36 tests passed** (using `mongodb-memory-server` and mocked Cloudinary storage).
 - **Coverage:** **92.89% statements / 92.89% lines / 97.18% functions** across services, controllers, middlewares, and utilities (target >= 70%).
   - `modules/activity`: 95.65%
   - `modules/auth`: 96.15%
@@ -31,13 +31,15 @@
   - `tests/health.test.ts` (4 tests): `/health`, 404 envelope with `requestId`, CSRF header check, `/api/docs/` Swagger UI.
   - `tests/models.test.ts` (4 tests): Idempotent seed, index verification, case-insensitive category uniqueness, unique `contentHash` + `toJSON` redaction.
   - `tests/upload-utils.test.ts` (6 tests): All 8 extension/magic-byte mappings, spoofed/empty/disallowed/corrupt files, filename sanitization, SHA-256, regex escaping, Multer 413 limit, Cloudinary stream/delete service.
-  - `tests/auth.test.ts` (4 tests): Register + cookie + `/me`, duplicate email (`409`), weak password (`400`), login/logout + uniform `401` timing-safe errors, unauthenticated `/me`.
+  - `tests/auth.test.ts` (5 tests): Register + cookie + `/me`, duplicate email (`409`), weak password (`400`), login/logout + uniform `401` timing-safe errors, profile update, password change, `/auth/stats`.
   - `tests/categories.test.ts` (5 tests): Auth gate, list with `documentCount`, create/update/delete, duplicate (`409`), protected `Other` (`403`), in-use delete block (`409`), invalid ObjectId (`400`).
-  - `tests/documents.test.ts` (4 tests): Upload + duplicate `409` + validation (`400`/`404`/`415`), DB-failure Cloudinary compensation cleanup, search/category/sort/pagination, detail/PATCH/download/inline headers/ownership & admin delete/502 storage failure.
-  - `tests/dashboard.test.ts` (2 tests): Auth gate, totals, UTC month boundary exclusion, storage sum, category breakdown, recent 5.
+  - `tests/documents.test.ts` (5 tests): Upload + duplicate `409` + validation (`400`/`404`/`415`), DB-failure Cloudinary compensation cleanup, search/category/sort/pagination, detail/PATCH/download/inline headers/ownership & admin delete/502 storage failure, bulk move & bulk delete.
+  - `tests/dashboard.test.ts` (2 tests): Auth gate, totals, UTC month boundary exclusion, storage sum, category breakdown, file-type breakdown, recent 5.
+  - `tests/activity.test.ts` (1 test): Activity audit trail recording, filtering, and pagination.
+  - `tests/preview.test.ts` (4 tests): HTML-to-block Word parsing, multi-sheet `.xlsx`/`.xls` extraction, corrupt/unsupported file handling, `GET /documents/:id/preview`.
 
 ### Frontend (`ng test --watch=false --browsers=ChromeHeadless` with Edge 158)
-- **Result:** **16 of 16 specs passed** (`AppComponent`, `FileSizePipe`, `RelativeTimePipe`, `file-validation`, `AuthService`, `ThemeService`, `authGuard` & `guestGuard`, `DocumentService`, `DocumentUploadComponent`, `PaginationComponent`).
+- **Result:** **17 of 17 specs passed** (`AppComponent`, `FileSizePipe`, `RelativeTimePipe`, `file-validation`, `AuthService`, `ThemeService`, `authGuard` & `guestGuard`, `DocumentService` + `getPreview`, `DocumentUploadComponent`, `PaginationComponent`).
 - **Build & Lint:** `ng lint`, `tsc --noEmit`, and production `ng build` passed with zero errors and zero warnings.
 
 ### Dependency Audit (`npm audit --omit=dev`)

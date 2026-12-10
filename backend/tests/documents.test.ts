@@ -380,4 +380,38 @@ describe('Documents API', () => {
     expect(okBulkDel.body.data.deletedCount).toBe(2);
     expect(await DocumentModel.countDocuments({ _id: { $in: ids } })).toBe(0);
   });
+
+  it('filters documents by mine=true to return only the current user uploads', async () => {
+    const userA = await registerAgent('usera@example.com', 'User A');
+    const userB = await registerAgent('userb@example.com', 'User B');
+    const contracts = await CategoryModel.findOne({ name: 'Contracts' });
+
+    await userA
+      .post('/api/v1/documents')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .field('name', 'User A Doc')
+      .field('categoryId', String(contracts!._id))
+      .attach('file', PDF_BYTES('user-a-doc'), 'a.pdf');
+
+    await userB
+      .post('/api/v1/documents')
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .field('name', 'User B Doc')
+      .field('categoryId', String(contracts!._id))
+      .attach('file', PDF_BYTES('user-b-doc'), 'b.pdf');
+
+    const allForA = await userA.get('/api/v1/documents');
+    expect(allForA.status).toBe(200);
+    expect(allForA.body.data).toHaveLength(2);
+
+    const mineForA = await userA.get('/api/v1/documents?mine=true');
+    expect(mineForA.status).toBe(200);
+    expect(mineForA.body.data).toHaveLength(1);
+    expect(mineForA.body.data[0].name).toBe('User A Doc');
+
+    const mineForB = await userB.get('/api/v1/documents?mine=true');
+    expect(mineForB.status).toBe(200);
+    expect(mineForB.body.data).toHaveLength(1);
+    expect(mineForB.body.data[0].name).toBe('User B Doc');
+  });
 });

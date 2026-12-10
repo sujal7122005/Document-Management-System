@@ -21,7 +21,7 @@ export async function upload(req: Request, res: Response): Promise<void> {
 
 export async function list(req: Request, res: Response): Promise<void> {
   const query = req.validated?.query as ListDocumentsQuery;
-  const { items, meta } = await documentsService.listDocuments(query);
+  const { items, meta } = await documentsService.listDocuments(query, req.user!.id);
   sendSuccess(res, items, meta);
 }
 
@@ -46,6 +46,12 @@ export async function download(req: Request, res: Response): Promise<void> {
   res.setHeader('Cache-Control', 'private, no-store');
 
   await pipeline(stream, res);
+}
+
+export async function preview(req: Request, res: Response): Promise<void> {
+  const { id } = req.validated?.params as { id: string };
+  const data = await documentsService.getDocumentPreview(id);
+  sendSuccess(res, data);
 }
 
 export async function update(req: Request, res: Response): Promise<void> {

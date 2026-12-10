@@ -24,7 +24,11 @@ import {
   Trash2,
 } from 'lucide-angular';
 import { ApiErrorBody } from '../../../core/models/api.model';
-import { DocumentItem } from '../../../core/models/document.model';
+import {
+  DocumentItem,
+  PreviewBlock,
+  SpreadsheetSheetPreview,
+} from '../../../core/models/document.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { DocumentService } from '../../../core/services/document.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -87,7 +91,7 @@ import { DocumentEditDialogComponent } from '../document-edit-dialog/document-ed
       <app-card>
         <div class="flex flex-col items-center justify-center py-10 text-center">
           <lucide-icon [img]="alertIcon" [size]="28" [strokeWidth]="1.75" class="text-danger" />
-          <p class="mt-2 text-sm font-medium text-ink-900">{{ errorMessage() }}</p>
+          <p class="mt-2 text-sm font-medium text-ink-900 dark:text-white">{{ errorMessage() }}</p>
           <div class="mt-4 flex gap-3">
             <a routerLink="/documents">
               <app-button variant="secondary" size="sm">Back to list</app-button>
@@ -101,170 +105,360 @@ import { DocumentEditDialogComponent } from '../document-edit-dialog/document-ed
       </app-card>
     } @else {
       @if (document(); as doc) {
-      <app-page-header
-        [title]="doc.name"
-        [breadcrumbs]="[
-          { label: 'Documents', route: '/documents' },
-          { label: doc.name }
-        ]"
-      >
-        <a routerLink="/documents">
-          <app-button variant="secondary" size="sm">
-            <lucide-icon [img]="backIcon" [size]="15" [strokeWidth]="1.75" />
-            <span>Back</span>
-          </app-button>
-        </a>
-
-        <app-button variant="secondary" size="sm" (click)="openEditDialog(doc)">
-          <lucide-icon [img]="editIcon" [size]="15" [strokeWidth]="1.75" />
-          <span>Edit</span>
-        </app-button>
-
-        <app-button
-          variant="primary"
-          size="sm"
-          [loading]="downloading()"
-          (click)="downloadDocument(doc)"
+        <app-page-header
+          [title]="doc.name"
+          [breadcrumbs]="[
+            { label: 'Documents', route: '/documents' },
+            { label: doc.name }
+          ]"
         >
-          <lucide-icon [img]="downloadIcon" [size]="15" [strokeWidth]="1.75" />
-          <span>Download</span>
-        </app-button>
+          <a routerLink="/documents">
+            <app-button variant="secondary" size="sm">
+              <lucide-icon [img]="backIcon" [size]="15" [strokeWidth]="1.75" />
+              <span>Back</span>
+            </app-button>
+          </a>
 
-        @if (canDelete()) {
-          <app-button variant="danger" size="sm" (click)="confirmDelete(doc)">
-            <lucide-icon [img]="trashIcon" [size]="15" [strokeWidth]="1.75" />
-            <span>Delete</span>
+          <app-button variant="secondary" size="sm" (click)="openEditDialog(doc)">
+            <lucide-icon [img]="editIcon" [size]="15" [strokeWidth]="1.75" />
+            <span>Edit</span>
           </app-button>
-        }
-      </app-page-header>
 
-      <div class="mb-4 flex items-center gap-2.5">
-        <app-badge [color]="doc.category.color" [dot]="true">{{ doc.category.name }}</app-badge>
-        <span class="tabular-nums text-xs text-ink-500">
-          {{ doc.extension.toUpperCase() }} • {{ doc.sizeBytes | fileSize }}
-        </span>
-      </div>
+          <app-button
+            variant="primary"
+            size="sm"
+            [loading]="downloading()"
+            (click)="downloadDocument(doc)"
+          >
+            <lucide-icon [img]="downloadIcon" [size]="15" [strokeWidth]="1.75" />
+            <span>Download</span>
+          </app-button>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <!-- Preview panel -->
-        <app-card class="lg:col-span-2">
-          <h2 class="mb-4 font-display text-base font-semibold text-ink-900 dark:text-white">Document preview</h2>
-
-          @if (previewType() === 'unsupported') {
-            <div
-              class="flex min-h-[340px] flex-col items-center justify-center rounded-lg border border-dashed border-ink-200 bg-ink-50/70 px-6 py-12 text-center dark:border-white/15 dark:bg-[#0B1020]"
-            >
-              <app-file-icon [extension]="doc.extension" size="lg" />
-              <p class="mt-4 text-sm font-semibold text-ink-900 dark:text-white">
-                Preview not available for .{{ doc.extension }} files
-              </p>
-              <p class="mt-1 max-w-sm text-xs text-ink-500 dark:text-ink-400">
-                Download this file to view it in its native application.
-              </p>
-              <div class="mt-5">
-                <app-button
-                  variant="secondary"
-                  size="sm"
-                  [loading]="downloading()"
-                  (click)="downloadDocument(doc)"
-                >
-                  <lucide-icon [img]="downloadIcon" [size]="15" [strokeWidth]="1.75" />
-                  <span>Download {{ doc.originalFileName }}</span>
-                </app-button>
-              </div>
-            </div>
-          } @else if (previewLoading()) {
-            <div class="dms-skeleton h-[460px] w-full rounded-lg"></div>
-          } @else if (previewError()) {
-            <div
-              class="flex min-h-[340px] flex-col items-center justify-center rounded-lg border border-ink-200 bg-ink-50 px-6 py-10 text-center"
-            >
-              <lucide-icon [img]="alertIcon" [size]="28" [strokeWidth]="1.75" class="text-danger" />
-              <p class="mt-2 text-sm font-medium text-ink-900">{{ previewError() }}</p>
-              <div class="mt-4">
-                <app-button variant="secondary" size="sm" (click)="loadPreview(doc)">
-                  Retry preview
-                </app-button>
-              </div>
-            </div>
-          } @else if (previewType() === 'image' && imagePreviewUrl()) {
-            <div
-              class="flex max-h-[600px] items-center justify-center overflow-hidden rounded-lg border border-ink-200 bg-ink-50 p-4"
-            >
-              <img
-                [src]="imagePreviewUrl()"
-                [alt]="doc.name"
-                class="max-h-[560px] w-auto rounded object-contain"
-              />
-            </div>
-          } @else if (previewType() === 'pdf' && pdfPreviewUrl()) {
-            <div class="overflow-hidden rounded-lg border border-ink-200 bg-ink-50">
-              <iframe
-                [src]="pdfPreviewUrl()"
-                [title]="doc.name + ' PDF preview'"
-                class="h-[560px] w-full border-0"
-              ></iframe>
-            </div>
+          @if (canDelete()) {
+            <app-button variant="danger" size="sm" (click)="confirmDelete(doc)">
+              <lucide-icon [img]="trashIcon" [size]="15" [strokeWidth]="1.75" />
+              <span>Delete</span>
+            </app-button>
           }
-        </app-card>
+        </app-page-header>
 
-        <!-- Metadata card -->
-        <app-card>
-          <h2 class="mb-4 font-display text-base font-semibold text-ink-900 dark:text-white">Metadata</h2>
-          <dl class="divide-y divide-ink-100 text-sm dark:divide-white/10">
-            <div class="py-3 first:pt-0">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
-                Original file name
-              </dt>
-              <dd class="mt-1 break-all font-medium text-ink-900 dark:text-white">{{ doc.originalFileName }}</dd>
+        <div class="mb-4 flex items-center gap-2.5">
+          <app-badge [color]="doc.category.color" [dot]="true">{{ doc.category.name }}</app-badge>
+          <span class="tabular-nums text-xs text-ink-500 dark:text-ink-400">
+            {{ doc.extension.toUpperCase() }} • {{ doc.sizeBytes | fileSize }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <!-- Preview panel -->
+          <app-card class="lg:col-span-2">
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <h2 class="font-display text-base font-semibold text-ink-900 dark:text-white">
+                Document preview
+              </h2>
+              <span class="rounded-full bg-ink-100 px-2.5 py-0.5 text-[11px] font-medium uppercase text-ink-600 dark:bg-white/10 dark:text-ink-300">
+                {{ doc.extension }}
+              </span>
             </div>
 
-            <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Type</dt>
-              <dd class="mt-1 text-ink-900 dark:text-white">
-                {{ doc.extension.toUpperCase() }}
-                <span class="block text-xs text-ink-500 dark:text-ink-400">{{ doc.mimeType }}</span>
-              </dd>
-            </div>
+            @if (previewLoading()) {
+              <div class="dms-skeleton h-[480px] w-full rounded-lg"></div>
+            } @else if (previewError()) {
+              <div
+                class="flex min-h-[340px] flex-col items-center justify-center rounded-lg border border-ink-200 bg-ink-50 px-6 py-10 text-center dark:border-white/10 dark:bg-[#0B1020]"
+              >
+                <lucide-icon [img]="alertIcon" [size]="28" [strokeWidth]="1.75" class="text-danger" />
+                <p class="mt-2 text-sm font-medium text-ink-900 dark:text-white">
+                  {{ previewError() }}
+                </p>
+                <div class="mt-4 flex flex-wrap justify-center gap-2.5">
+                  <app-button variant="secondary" size="sm" (click)="loadPreview(doc)">
+                    Retry preview
+                  </app-button>
+                  <app-button variant="primary" size="sm" (click)="downloadDocument(doc)">
+                    Download file
+                  </app-button>
+                </div>
+              </div>
+            } @else if (previewType() === 'image' && imagePreviewUrl()) {
+              <div
+                class="flex max-h-[600px] items-center justify-center overflow-hidden rounded-lg border border-ink-200 bg-ink-50 p-4 dark:border-white/10 dark:bg-[#0B1020]"
+              >
+                <img
+                  [src]="imagePreviewUrl()"
+                  [alt]="doc.name"
+                  class="max-h-[560px] w-auto rounded object-contain"
+                />
+              </div>
+            } @else if (previewType() === 'pdf' && pdfPreviewUrl()) {
+              <div class="overflow-hidden rounded-lg border border-ink-200 bg-ink-50 dark:border-white/10 dark:bg-[#0B1020]">
+                <iframe
+                  [src]="pdfPreviewUrl()"
+                  [title]="doc.name + ' PDF preview'"
+                  class="h-[560px] w-full border-0"
+                ></iframe>
+              </div>
+            } @else if (previewType() === 'document') {
+              @if (documentBlocks().length === 0) {
+                <div
+                  class="flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-ink-200 bg-ink-50/70 px-6 py-12 text-center dark:border-white/15 dark:bg-[#0B1020]"
+                >
+                  <app-file-icon [extension]="doc.extension" size="lg" />
+                  <p class="mt-4 text-sm font-semibold text-ink-900 dark:text-white">
+                    No readable text content found in this Word file
+                  </p>
+                  <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">
+                    The file may contain only scanned images or empty pages. Download to inspect locally.
+                  </p>
+                </div>
+              } @else {
+                @if (documentTruncated()) {
+                  <div class="mb-3 rounded-lg border border-warning/30 bg-warning-bg px-3.5 py-2 text-xs text-warning">
+                    Showing the first 400 content blocks for preview. Download the file to read the entire document.
+                  </div>
+                }
+                <div
+                  class="max-h-[580px] space-y-3 overflow-y-auto rounded-lg border border-ink-200 bg-ink-50/40 p-6 text-sm leading-relaxed text-ink-800 dark:border-white/10 dark:bg-[#0B1020] dark:text-ink-200"
+                >
+                  @for (block of documentBlocks(); track $index) {
+                    @switch (block.type) {
+                      @case ('heading') {
+                        <h3
+                          class="font-display font-bold text-ink-900 dark:text-white"
+                          [class.text-xl]="block.level <= 1"
+                          [class.text-lg]="block.level === 2"
+                          [class.text-base]="block.level >= 3"
+                        >
+                          {{ block.text }}
+                        </h3>
+                      }
+                      @case ('paragraph') {
+                        <p class="whitespace-pre-line">{{ block.text }}</p>
+                      }
+                      @case ('list') {
+                        @if (block.ordered) {
+                          <ol class="list-decimal space-y-1 pl-6">
+                            @for (item of block.items; track $index) {
+                              <li>{{ item }}</li>
+                            }
+                          </ol>
+                        } @else {
+                          <ul class="list-disc space-y-1 pl-6">
+                            @for (item of block.items; track $index) {
+                              <li>{{ item }}</li>
+                            }
+                          </ul>
+                        }
+                      }
+                      @case ('table') {
+                        <div class="overflow-x-auto rounded-lg border border-ink-200 dark:border-white/10">
+                          <table class="w-full border-collapse text-left text-xs">
+                            <tbody>
+                              @for (row of block.rows; track $index; let firstRow = $first) {
+                                <tr
+                                  [class]="
+                                    firstRow
+                                      ? 'bg-ink-100 font-semibold text-ink-900 dark:bg-[#151D35] dark:text-white'
+                                      : 'border-t border-ink-200 dark:border-white/10'
+                                  "
+                                >
+                                  @for (cell of row; track $index) {
+                                    <td class="border-r border-ink-200 px-3 py-2 last:border-r-0 dark:border-white/10">
+                                      {{ cell }}
+                                    </td>
+                                  }
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                    }
+                  }
+                </div>
+              }
+            } @else if (previewType() === 'spreadsheet') {
+              @if (spreadsheetSheets().length === 0) {
+                <div
+                  class="flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-ink-200 bg-ink-50/70 px-6 py-12 text-center dark:border-white/15 dark:bg-[#0B1020]"
+                >
+                  <app-file-icon [extension]="doc.extension" size="lg" />
+                  <p class="mt-4 text-sm font-semibold text-ink-900 dark:text-white">
+                    This workbook contains no sheets
+                  </p>
+                </div>
+              } @else {
+                <!-- Sheet tabs -->
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Worksheet tabs">
+                    @for (sheet of spreadsheetSheets(); track sheet.name; let idx = $index) {
+                      <button
+                        type="button"
+                        role="tab"
+                        [attr.aria-selected]="activeSheetIndex() === idx"
+                        (click)="activeSheetIndex.set(idx)"
+                        [class]="sheetTabClasses(idx)"
+                      >
+                        {{ sheet.name }}
+                      </button>
+                    }
+                  </div>
+                  @if (activeSheet(); as sheet) {
+                    <span class="tabular-nums text-xs text-ink-500 dark:text-ink-400">
+                      {{ sheet.totalRows }} rows × {{ sheet.totalColumns }} cols
+                    </span>
+                  }
+                </div>
 
-            <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">File size</dt>
-              <dd class="mt-1 tabular-nums text-ink-900 dark:text-white">{{ doc.sizeBytes | fileSize }}</dd>
-            </div>
+                @if (activeSheet(); as sheet) {
+                  @if (sheet.truncated) {
+                    <div class="mb-3 rounded-lg border border-warning/30 bg-warning-bg px-3.5 py-2 text-xs text-warning">
+                      Preview capped at 200 rows and 30 columns ({{ sheet.totalRows }} × {{ sheet.totalColumns }} total). Download the workbook to view all cells.
+                    </div>
+                  }
 
-            <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Category</dt>
-              <dd class="mt-1.5">
-                <app-badge [color]="doc.category.color" [dot]="true">
-                  {{ doc.category.name }}
-                </app-badge>
-              </dd>
-            </div>
+                  @if (sheet.rows.length === 0) {
+                    <div class="rounded-lg border border-dashed border-ink-200 px-6 py-10 text-center text-sm text-ink-500 dark:border-white/15 dark:text-ink-400">
+                      This worksheet is empty.
+                    </div>
+                  } @else {
+                    <div class="max-h-[540px] overflow-auto rounded-lg border border-ink-200 bg-white dark:border-white/10 dark:bg-[#0B1020]">
+                      <table class="w-full border-collapse text-left text-xs tabular-nums">
+                        <thead class="sticky top-0 z-10 bg-ink-100 text-ink-600 dark:bg-[#151D35] dark:text-ink-300">
+                          <tr>
+                            <th class="w-10 border-b border-r border-ink-200 px-2.5 py-2 text-center font-semibold dark:border-white/10">
+                              #
+                            </th>
+                            @for (colLabel of columnLabels(); track colLabel) {
+                              <th class="min-w-[110px] border-b border-r border-ink-200 px-3 py-2 font-semibold last:border-r-0 dark:border-white/10">
+                                {{ colLabel }}
+                              </th>
+                            }
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-ink-200 dark:divide-white/10">
+                          @for (row of sheet.rows; track $index; let rowIdx = $index) {
+                            <tr
+                              class="transition-colors hover:bg-cobalt-50/40 dark:hover:bg-white/[0.03]"
+                              [class.font-semibold]="rowIdx === 0"
+                            >
+                              <td class="border-r border-ink-200 bg-ink-50 px-2.5 py-2 text-center text-ink-500 dark:border-white/10 dark:bg-[#10172B] dark:text-ink-400">
+                                {{ rowIdx + 1 }}
+                              </td>
+                              @for (cell of row; track $index) {
+                                <td class="max-w-[260px] truncate border-r border-ink-200 px-3 py-2 text-ink-800 last:border-r-0 dark:border-white/10 dark:text-ink-200" [title]="cell">
+                                  {{ cell }}
+                                </td>
+                              }
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                }
+              }
+            } @else {
+              <div
+                class="flex min-h-[340px] flex-col items-center justify-center rounded-lg border border-dashed border-ink-200 bg-ink-50/70 px-6 py-12 text-center dark:border-white/15 dark:bg-[#0B1020]"
+              >
+                <app-file-icon [extension]="doc.extension" size="lg" />
+                <p class="mt-4 text-sm font-semibold text-ink-900 dark:text-white">
+                  Preview not available for .{{ doc.extension }} files
+                </p>
+                <p class="mt-1 max-w-sm text-xs text-ink-500 dark:text-ink-400">
+                  Download this file to view it in its native application.
+                </p>
+                <div class="mt-5">
+                  <app-button
+                    variant="secondary"
+                    size="sm"
+                    [loading]="downloading()"
+                    (click)="downloadDocument(doc)"
+                  >
+                    <lucide-icon [img]="downloadIcon" [size]="15" [strokeWidth]="1.75" />
+                    <span>Download {{ doc.originalFileName }}</span>
+                  </app-button>
+                </div>
+              </div>
+            }
+          </app-card>
 
-            <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Uploaded by</dt>
-              <dd class="mt-1 text-ink-900 dark:text-white">{{ doc.uploadedBy.name }}</dd>
-            </div>
+          <!-- Metadata card -->
+          <app-card>
+            <h2 class="mb-4 font-display text-base font-semibold text-ink-900 dark:text-white">
+              Metadata
+            </h2>
+            <dl class="divide-y divide-ink-100 text-sm dark:divide-white/10">
+              <div class="py-3 first:pt-0">
+                <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
+                  Original file name
+                </dt>
+                <dd class="mt-1 break-all font-medium text-ink-900 dark:text-white">
+                  {{ doc.originalFileName }}
+                </dd>
+              </div>
 
-            <div class="py-3">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Uploaded on</dt>
-              <dd class="mt-1 tabular-nums text-ink-900 dark:text-white">
-                {{ doc.createdAt | date: 'medium' }}
-                <span class="block text-xs text-ink-500 dark:text-ink-400">
-                  {{ doc.createdAt | relativeTime }}
-                </span>
-              </dd>
-            </div>
+              <div class="py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
+                  Type
+                </dt>
+                <dd class="mt-1 text-ink-900 dark:text-white">
+                  {{ doc.extension.toUpperCase() }}
+                  <span class="block text-xs text-ink-500 dark:text-ink-400">{{ doc.mimeType }}</span>
+                </dd>
+              </div>
 
-            <div class="py-3 last:pb-0">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">Description</dt>
-              <dd class="mt-1 whitespace-pre-wrap text-ink-700 dark:text-ink-300">
-                {{ doc.description || 'No description provided.' }}
-              </dd>
-            </div>
-          </dl>
-        </app-card>
-      </div>
+              <div class="py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
+                  File size
+                </dt>
+                <dd class="mt-1 tabular-nums text-ink-900 dark:text-white">
+                  {{ doc.sizeBytes | fileSize }}
+                </dd>
+              </div>
+
+              <div class="py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
+                  Category
+                </dt>
+                <dd class="mt-1.5">
+                  <app-badge [color]="doc.category.color" [dot]="true">
+                    {{ doc.category.name }}
+                  </app-badge>
+                </dd>
+              </div>
+
+              <div class="py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
+                  Uploaded by
+                </dt>
+                <dd class="mt-1 text-ink-900 dark:text-white">{{ doc.uploadedBy.name }}</dd>
+              </div>
+
+              <div class="py-3">
+                <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
+                  Uploaded on
+                </dt>
+                <dd class="mt-1 tabular-nums text-ink-900 dark:text-white">
+                  {{ doc.createdAt | date: 'medium' }}
+                  <span class="block text-xs text-ink-500 dark:text-ink-400">
+                    {{ doc.createdAt | relativeTime }}
+                  </span>
+                </dd>
+              </div>
+
+              <div class="py-3 last:pb-0">
+                <dt class="text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
+                  Description
+                </dt>
+                <dd class="mt-1 whitespace-pre-wrap text-ink-700 dark:text-ink-300">
+                  {{ doc.description || 'No description provided.' }}
+                </dd>
+              </div>
+            </dl>
+          </app-card>
+        </div>
       }
     }
   `,
@@ -297,6 +491,10 @@ export class DocumentDetailComponent implements OnInit {
   protected readonly previewError = signal<string>('');
   protected readonly imagePreviewUrl = signal<string | null>(null);
   protected readonly pdfPreviewUrl = signal<SafeResourceUrl | null>(null);
+  protected readonly documentBlocks = signal<PreviewBlock[]>([]);
+  protected readonly documentTruncated = signal<boolean>(false);
+  protected readonly spreadsheetSheets = signal<SpreadsheetSheetPreview[]>([]);
+  protected readonly activeSheetIndex = signal<number>(0);
 
   private activeObjectUrl: string | null = null;
   private currentDocId = '';
@@ -308,11 +506,28 @@ export class DocumentDetailComponent implements OnInit {
     return user.role === 'admin' || doc.uploadedBy.id === user.id;
   });
 
-  protected readonly previewType = computed<'image' | 'pdf' | 'unsupported'>(() => {
+  protected readonly previewType = computed<
+    'image' | 'pdf' | 'document' | 'spreadsheet' | 'unsupported'
+  >(() => {
     const ext = this.document()?.extension.toLowerCase() ?? '';
     if (ext === 'pdf') return 'pdf';
     if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') return 'image';
+    if (ext === 'doc' || ext === 'docx') return 'document';
+    if (ext === 'xls' || ext === 'xlsx') return 'spreadsheet';
     return 'unsupported';
+  });
+
+  protected readonly activeSheet = computed<SpreadsheetSheetPreview | null>(() => {
+    const sheets = this.spreadsheetSheets();
+    const idx = this.activeSheetIndex();
+    return sheets[idx] ?? sheets[0] ?? null;
+  });
+
+  protected readonly columnLabels = computed<string[]>(() => {
+    const sheet = this.activeSheet();
+    if (!sheet || sheet.rows.length === 0) return [];
+    const colCount = sheet.rows[0]?.length ?? 0;
+    return Array.from({ length: colCount }, (_, i) => this.indexToColLetter(i));
   });
 
   constructor() {
@@ -342,6 +557,15 @@ export class DocumentDetailComponent implements OnInit {
 
   protected goBackToList(): void {
     void this.router.navigate(['/documents']);
+  }
+
+  protected sheetTabClasses(idx: number): string {
+    const base =
+      'rounded-button border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:shadow-focus';
+    if (this.activeSheetIndex() === idx) {
+      return `${base} border-cobalt-600 bg-cobalt-600 text-white`;
+    }
+    return `${base} border-ink-200 bg-white text-ink-700 hover:bg-ink-50 dark:border-white/15 dark:bg-[#151D35] dark:text-ink-200 dark:hover:bg-[#1C2644]`;
   }
 
   protected downloadDocument(doc: DocumentItem): void {
@@ -408,39 +632,61 @@ export class DocumentDetailComponent implements OnInit {
     const kind = this.previewType();
     if (kind === 'unsupported') return;
 
-    this.revokePreviewUrl();
+    this.resetPreviewState();
     this.previewLoading.set(true);
-    this.previewError.set('');
+
+    if (kind === 'image' || kind === 'pdf') {
+      this.documentService
+        .download(doc.id, true)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (response) => {
+            this.previewLoading.set(false);
+            const blob = response.body;
+            if (!blob) {
+              this.previewError.set('Preview could not be loaded.');
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            this.activeObjectUrl = url;
+            if (kind === 'image') {
+              this.imagePreviewUrl.set(url);
+            } else {
+              // App-created blob URL is explicitly permitted for PDF iframe preview per spec Section 10.4
+              this.pdfPreviewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+            }
+          },
+          error: () => {
+            this.previewLoading.set(false);
+            this.previewError.set('Preview is currently unavailable. Try downloading the file instead.');
+          },
+        });
+      return;
+    }
 
     this.documentService
-      .download(doc.id, true)
+      .getPreview(doc.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (response) => {
+        next: (res) => {
           this.previewLoading.set(false);
-          const blob = response.body;
-          if (!blob) {
-            this.previewError.set('Preview could not be loaded.');
-            return;
-          }
-          const url = URL.createObjectURL(blob);
-          this.activeObjectUrl = url;
-          if (kind === 'image') {
-            this.imagePreviewUrl.set(url);
-          } else {
-            // App-created blob URL is explicitly permitted for PDF iframe preview per spec Section 10.4
-            this.pdfPreviewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+          if (res.data.kind === 'document') {
+            this.documentBlocks.set(res.data.blocks);
+            this.documentTruncated.set(res.data.truncated);
+          } else if (res.data.kind === 'spreadsheet') {
+            this.spreadsheetSheets.set(res.data.sheets);
+            this.activeSheetIndex.set(0);
           }
         },
         error: () => {
           this.previewLoading.set(false);
-          this.previewError.set('Preview is currently unavailable. Try downloading the file instead.');
+          this.previewError.set('Unable to extract preview for this Office file. Try downloading instead.');
         },
       });
   }
 
   private fetchDocument(id: string): void {
-    this.revokePreviewUrl();
+    this.resetPreviewState();
     this.loading.set(true);
     this.notFound.set(false);
     this.errorMessage.set('');
@@ -486,6 +732,25 @@ export class DocumentDetailComponent implements OnInit {
           }
         },
       });
+  }
+
+  private indexToColLetter(index: number): string {
+    let n = index;
+    let result = '';
+    while (n >= 0) {
+      result = String.fromCharCode((n % 26) + 65) + result;
+      n = Math.floor(n / 26) - 1;
+    }
+    return result;
+  }
+
+  private resetPreviewState(): void {
+    this.revokePreviewUrl();
+    this.previewError.set('');
+    this.documentBlocks.set([]);
+    this.documentTruncated.set(false);
+    this.spreadsheetSheets.set([]);
+    this.activeSheetIndex.set(0);
   }
 
   private revokePreviewUrl(): void {

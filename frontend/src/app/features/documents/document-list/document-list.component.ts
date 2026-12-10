@@ -86,6 +86,32 @@ import {
       </a>
     </app-page-header>
 
+    <!-- Workspace vs My Uploads tabs -->
+    <div
+      class="mb-4 inline-flex rounded-card border border-ink-200 bg-white p-1 shadow-card dark:border-white/10 dark:bg-[#0F1629]"
+      role="tablist"
+      aria-label="Document scope"
+    >
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="!mineOnly()"
+        (click)="onScopeChange(false)"
+        [class]="scopeTabClasses(false)"
+      >
+        All Documents
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="mineOnly()"
+        (click)="onScopeChange(true)"
+        [class]="scopeTabClasses(true)"
+      >
+        My Uploads
+      </button>
+    </div>
+
     <app-card padding="sm" class="mb-5 block">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
@@ -236,6 +262,14 @@ import {
           description="Try adjusting your search query or category filter."
           actionLabel="Clear filters"
           (action)="clearFilters()"
+        />
+      } @else if (mineOnly()) {
+        <app-empty-state
+          [icon]="fileIcon"
+          title="You haven't uploaded any documents yet"
+          description="Documents you upload will appear here for quick access and management."
+          actionLabel="Upload document"
+          (action)="goToUpload()"
         />
       } @else {
         <app-empty-state
@@ -477,6 +511,7 @@ export class DocumentListComponent implements OnInit {
 
   protected readonly searchTerm = signal<string>('');
   protected readonly selectedCategory = signal<string>('');
+  protected readonly mineOnly = signal<boolean>(false);
   protected readonly sortOrder = signal<DocumentSort>('newest');
   protected readonly page = signal<number>(1);
   protected readonly limit = signal<number>(10);
@@ -558,6 +593,7 @@ export class DocumentListComponent implements OnInit {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const search = params.get('search') ?? '';
       const category = params.get('category') ?? '';
+      const mine = params.get('mine') === 'true';
       const sortParam = params.get('sort');
       const sort: DocumentSort = sortParam === 'oldest' ? 'oldest' : 'newest';
       const pageNum = Math.max(1, Number(params.get('page') ?? 1) || 1);
@@ -567,12 +603,31 @@ export class DocumentListComponent implements OnInit {
 
       this.searchTerm.set(search);
       this.selectedCategory.set(category);
+      this.mineOnly.set(mine);
       this.sortOrder.set(sort);
       this.page.set(pageNum);
       this.limit.set(limitNum);
 
       this.triggerFetch();
     });
+  }
+
+  protected scopeTabClasses(isMineTab: boolean): string {
+    const active = this.mineOnly() === isMineTab;
+    const base =
+      'rounded-button px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus';
+    if (active) {
+      return `${base} bg-cobalt-600 text-white shadow-card`;
+    }
+    return `${base} text-ink-600 hover:bg-ink-50 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-white/5 dark:hover:text-white`;
+  }
+
+  protected onScopeChange(mine: boolean): void {
+    if (this.mineOnly() === mine) return;
+    this.mineOnly.set(mine);
+    this.selectedIds.set(new Set());
+    this.page.set(1);
+    this.syncUrlAndFetch(true);
   }
 
   protected canDelete(doc: DocumentItem): boolean {
@@ -820,6 +875,7 @@ export class DocumentListComponent implements OnInit {
     const queryParams: Record<string, string | number | null> = {
       search: this.searchTerm().trim() || null,
       category: this.selectedCategory() || null,
+      mine: this.mineOnly() ? 'true' : null,
       sort: this.sortOrder() !== 'newest' ? this.sortOrder() : null,
       page: this.page() > 1 ? this.page() : null,
       limit: this.limit() !== 10 ? this.limit() : null,
@@ -836,6 +892,7 @@ export class DocumentListComponent implements OnInit {
     this.fetchTrigger$.next({
       search: this.searchTerm().trim() || undefined,
       category: this.selectedCategory() || undefined,
+      mine: this.mineOnly() || undefined,
       sort: this.sortOrder(),
       page: this.page(),
       limit: this.limit(),

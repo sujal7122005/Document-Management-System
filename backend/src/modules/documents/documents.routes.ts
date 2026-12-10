@@ -43,6 +43,11 @@ documentsRouter.get(
   validate({ params: documentIdParamSchema, query: downloadQuerySchema }),
   documentsController.download,
 );
+documentsRouter.get(
+  '/:id/preview',
+  validate({ params: documentIdParamSchema }),
+  documentsController.preview,
+);
 documentsRouter.patch(
   '/:id',
   validate({ params: documentIdParamSchema, body: updateDocumentBodySchema }),

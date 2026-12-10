@@ -83,13 +83,13 @@ html.dark {
 }
 
 .dms-skeleton {
-  background: linear-gradient(90deg, #eef0f5 25%, #f5f7fb 50%, #eef0f5 75%);
+  background: linear-gradient(90deg, #e8ecf3 25%, #f4f6fa 50%, #e8ecf3 75%);
   background-size: 200% 100%;
   animation: dms-shimmer 1.4s ease-in-out infinite;
 }
 
 html.dark .dms-skeleton {
-  background: linear-gradient(90deg, #151d35 25%, #1e2948 50%, #151d35 75%);
+  background: linear-gradient(90deg, #161f38 25%, #202c4d 50%, #161f38 75%);
   background-size: 200% 100%;
 }
 

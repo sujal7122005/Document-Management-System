@@ -27,6 +27,7 @@ export type DocumentSort = 'newest' | 'oldest';
 export interface DocumentQuery {
   search?: string;
   category?: string;
+  mine?: boolean;
   sort?: DocumentSort;
   page?: number;
   limit?: number;
@@ -61,3 +62,21 @@ export interface DashboardSummary {
   documentsByType?: DashboardTypeStat[];
   recentDocuments: DocumentItem[];
 }
+
+export type PreviewBlock =
+  | { type: 'heading'; level: number; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; ordered: boolean; items: string[] }
+  | { type: 'table'; rows: string[][] };
+
+export interface SpreadsheetSheetPreview {
+  name: string;
+  rows: string[][];
+  totalRows: number;
+  totalColumns: number;
+  truncated: boolean;
+}
+
+export type DocumentPreviewPayload =
+  | { kind: 'document'; blocks: PreviewBlock[]; truncated: boolean }
+  | { kind: 'spreadsheet'; sheets: SpreadsheetSheetPreview[] };

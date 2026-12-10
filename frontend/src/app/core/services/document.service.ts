@@ -3,7 +3,12 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiSuccess, PaginationMeta } from '../models/api.model';
-import { DocumentItem, DocumentQuery, UpdateDocumentPayload } from '../models/document.model';
+import {
+  DocumentItem,
+  DocumentPreviewPayload,
+  DocumentQuery,
+  UpdateDocumentPayload,
+} from '../models/document.model';
 
 @Injectable({ providedIn: 'root' })
 export class DocumentService {
@@ -18,6 +23,9 @@ export class DocumentService {
     }
     if (query.category) {
       params = params.set('category', query.category);
+    }
+    if (query.mine) {
+      params = params.set('mine', 'true');
     }
     if (query.sort) {
       params = params.set('sort', query.sort);
@@ -75,5 +83,9 @@ export class DocumentService {
       responseType: 'blob',
       observe: 'response',
     });
+  }
+
+  getPreview(id: string): Observable<ApiSuccess<DocumentPreviewPayload>> {
+    return this.http.get<ApiSuccess<DocumentPreviewPayload>>(`${this.baseUrl}/${id}/preview`);
   }
 }

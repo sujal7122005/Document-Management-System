@@ -7,6 +7,14 @@ import { AuthLayoutComponent } from './layout/auth-layout/auth-layout.component'
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
+    canActivate: [guestGuard],
+    title: 'Welcome',
+    loadComponent: () =>
+      import('./features/landing/landing.component').then((m) => m.LandingComponent),
+  },
+  {
+    path: '',
     component: AuthLayoutComponent,
     canActivate: [guestGuard],
     children: [

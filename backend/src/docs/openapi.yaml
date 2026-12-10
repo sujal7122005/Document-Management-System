@@ -567,6 +567,12 @@ paths:
           schema:
             type: string
         - in: query
+          name: mine
+          schema:
+            type: boolean
+            default: false
+          description: When true, returns only documents uploaded by the signed-in user.
+        - in: query
           name: sort
           schema:
             type: string
@@ -741,6 +747,25 @@ paths:
           description: Document not found
         '502':
           description: Storage unavailable
+  /documents/{id}/preview:
+    get:
+      summary: Extract structured preview content for Word (.doc/.docx) and Excel (.xls/.xlsx) documents
+      tags: [Documents]
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Structured document blocks or spreadsheet sheets
+        '404':
+          description: Document not found
+        '422':
+          description: Unable to parse file for preview
   /dashboard/summary:
     get:
       summary: Retrieve workspace summary metrics, category breakdown, and 5 recent documents
