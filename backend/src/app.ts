@@ -69,7 +69,11 @@ export function createApp() {
     next();
   });
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
 
   app.use(
     cors({
@@ -103,6 +107,14 @@ export function createApp() {
   apiRouter.use('/documents', documentsRouter);
   apiRouter.use('/dashboard', dashboardRouter);
   apiRouter.use('/activity', activityRouter);
+
+  app.get('/', (_req, res) => {
+    sendSuccess(res, {
+      service: 'VaultFlow DMS API',
+      health: `${env.API_PREFIX}/health`,
+      docs: '/api/docs',
+    });
+  });
 
   app.use(env.API_PREFIX, apiRouter);
 

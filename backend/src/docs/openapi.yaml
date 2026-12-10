@@ -4,6 +4,8 @@ info:
   version: 1.0.0
   description: REST API for VaultFlow DMS — Authentication, Profile, Categories, Documents, Bulk Actions, Activity Audit Log, and Dashboard.
 servers:
+  - url: https://voltflow-backend-9dpq.onrender.com/api/v1
+    description: Production (Render)
   - url: http://localhost:5000/api/v1
     description: Local development
   - url: /api/v1

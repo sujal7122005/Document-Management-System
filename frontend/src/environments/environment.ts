@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: '/api/v1',
+  apiBaseUrl: 'https://voltflow-backend-9dpq.onrender.com/api/v1',
 };

@@ -71,7 +71,7 @@ export function loadEnv(raw: NodeJS.ProcessEnv = process.env): EnvConfig {
 
   const data = parsed.data;
   const allowlist = data.CORS_ORIGIN.split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   return {
